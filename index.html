@@ -3,180 +3,107 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quesadillas CEDY — Menú y Pedidos para Recoger</title>
+  <title>Quesadillas CEDY — Menú y pedidos para recoger</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background-color: #f7f4ee;
-      color: #18181b;
-    }
-    .cedy-stripe {
-      height: 7px;
-      background: repeating-linear-gradient(
-        90deg,
-        #84cc16 0px, #84cc16 14px, transparent 14px, transparent 20px,
-        #f59e0b 20px, #f59e0b 34px, transparent 34px, transparent 40px,
-        #15803d 40px, #15803d 54px, transparent 54px, transparent 60px
-      );
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Rozha+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css" />
+  <link rel="icon" href="IMAGENES%20CEDI/logo.png" />
 </head>
-<body class="pb-28">
+<body>
 
-  <!-- Barra superior -->
-  <header class="bg-white/95 backdrop-blur border-b border-stone-200 sticky top-0 z-30">
-    <div class="cedy-stripe"></div>
-    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-600"></span>
-          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-stone-900">Quesadillas CEDY</h1>
-        </div>
-        <p class="text-xs text-stone-500 mt-0.5">Carretera 30, Col. Eulalio Gutiérrez · Pedidos para recoger en local</p>
-      </div>
-      <a href="tel:8661420310" class="inline-flex items-center gap-1.5 text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-800 px-3.5 py-2 rounded-xl transition">
-        📞 866 142 0310
-      </a>
+  <header class="top">
+    <div class="stripe"></div>
+    <div class="wrap top-in">
+      <a class="brand" href="#"><img src="IMAGENES%20CEDI/logo.png" alt="Logo Quesadillas CEDY" /><span>Quesadillas CEDY</span></a>
+      <a class="call" href="tel:8661420310">Llamar 866 142 0310</a>
     </div>
   </header>
 
-  <!-- Banner de especialidad y regla de confirmación -->
-  <section class="max-w-5xl mx-auto px-4 mt-5">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      <div class="bg-gradient-to-r from-purple-950 to-purple-800 text-white rounded-2xl p-4 shadow-sm flex items-center justify-between">
-        <div>
-          <span class="text-[11px] uppercase tracking-wider font-extrabold bg-white/15 px-2.5 py-0.5 rounded-full text-purple-100">Maíz Morado</span>
-          <h2 class="text-base font-extrabold mt-1.5">Tortillas recién hechas al comal</h2>
-          <p class="text-xs text-purple-200 mt-0.5">Elige Maíz Morado o Maíz Normal en tus quesadillas.</p>
+  <section class="hero">
+    <div class="wrap hero-in">
+      <img class="hero-logo" src="IMAGENES%20CEDI/logo.png" alt="Logo Quesadillas CEDY" />
+      <div>
+        <h1>Quesadillas de maíz morado, hechas al comal</h1>
+        <p>Carretera 30, Col. Eulalio Gutiérrez. Haz tu pedido aquí y pasa a recogerlo en el local.</p>
+        <div class="hero-act">
+          <a class="btn btn-gold" href="#menu">Ver el menú</a>
+          <a class="btn btn-ghost" href="tel:8661420310">Llamar al local</a>
         </div>
-        <span class="text-3xl">🌽</span>
       </div>
+    </div>
+    <div class="stripe"></div>
+  </section>
 
-      <div class="bg-amber-50 border border-amber-200 text-amber-950 rounded-2xl p-4 shadow-sm flex items-center justify-between">
-        <div>
-          <span class="text-[11px] uppercase tracking-wider font-extrabold bg-amber-200/80 px-2.5 py-0.5 rounded-full text-amber-900">Importante</span>
-          <h2 class="text-base font-extrabold mt-1.5">Confirmación para empezar a cocinar</h2>
-          <p class="text-xs text-amber-800 mt-0.5">Al enviar tu orden, confirma por WhatsApp para que cocina comience tu preparación.</p>
-        </div>
-        <span class="text-3xl">🔥</span>
-      </div>
+  <section class="wrap notes">
+    <div class="note morado">
+      <h2>Tortillas recién hechas al comal</h2>
+      <p>Elige Maíz Morado o Maíz Normal en tus quesadillas.</p>
+    </div>
+    <div class="note fuego">
+      <h2>Confirma por WhatsApp para que cocinemos</h2>
+      <p>Al enviar tu orden, confirma por WhatsApp para que cocina comience tu preparación.</p>
     </div>
   </section>
 
-  <!-- Categorías -->
-  <nav class="max-w-5xl mx-auto px-4 mt-5 flex gap-2 overflow-x-auto pb-1" id="category-tabs">
-    <button data-cat="todos" class="cat-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-red-600 text-white shadow-sm whitespace-nowrap transition">Todo el Menú</button>
-    <button data-cat="especialidad" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-700 border border-stone-200 hover:bg-stone-50 whitespace-nowrap transition">🍲 Especialidad</button>
-    <button data-cat="quesadillas" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-700 border border-stone-200 hover:bg-stone-50 whitespace-nowrap transition">🌮 Quesadillas</button>
-    <button data-cat="hamburguesas" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-700 border border-stone-200 hover:bg-stone-50 whitespace-nowrap transition">🍔 Hamburguesas</button>
-    <button data-cat="bebidas" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-700 border border-stone-200 hover:bg-stone-50 whitespace-nowrap transition">🥤 Bebidas</button>
+  <nav class="wrap tabs" id="category-tabs" aria-label="Categorías del menú">
+    <button data-cat="todos" class="cat-btn tab on">Todo el menú</button>
+    <button data-cat="especialidad" class="cat-btn tab">Especialidad</button>
+    <button data-cat="quesadillas" class="cat-btn tab">Quesadillas</button>
+    <button data-cat="hamburguesas" class="cat-btn tab">Hamburguesas</button>
+    <button data-cat="bebidas" class="cat-btn tab">Bebidas</button>
   </nav>
 
-  <!-- Menú -->
-  <main class="max-w-5xl mx-auto px-4 mt-5">
-    <div id="loading" class="bg-white rounded-2xl p-10 text-center text-stone-500 font-semibold border border-stone-200">
-      Cargando menú de Quesadillas CEDY...
-    </div>
-    <div id="menu-container" class="space-y-8 hidden"></div>
+  <main class="wrap" id="menu">
+    <div id="loading" class="empty">Cargando menú de Quesadillas CEDY...</div>
+    <div id="menu-container" class="hidden"></div>
   </main>
 
-  <!-- Barra flotante de carrito -->
-  <div id="cart-bar" class="fixed bottom-0 inset-x-0 bg-stone-900 text-white border-t border-stone-800 shadow-2xl p-3.5 z-40 hidden">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-4">
+  <div id="cart-bar" class="cart-bar hidden">
+    <div class="wrap cart-in">
       <div>
-        <p class="text-xs text-stone-400 font-semibold"><span id="cart-count" class="text-white font-extrabold">0</span> artículos seleccionados</p>
-        <p class="text-xl font-extrabold text-amber-400">$<span id="cart-total">0</span> <span class="text-xs text-stone-300 font-normal">MXN</span></p>
+        <small><span id="cart-count">0</span> artículos seleccionados</small>
+        <p class="cart-total">$<span id="cart-total">0</span> <small>MXN</small></p>
       </div>
-      <button onclick="openCheckout()" class="bg-red-600 hover:bg-red-500 text-white font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg transition">
-        Revisar y Pedir →
-      </button>
+      <button onclick="openCheckout()" class="btn btn-red">Revisar y pedir</button>
     </div>
   </div>
 
-  <!-- Modal Checkout -->
-  <div id="checkout-modal" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-6 shadow-2xl">
-      <div class="flex justify-between items-center border-b border-stone-100 pb-3.5">
-        <div>
-          <h2 class="text-xl font-extrabold text-stone-900">Resumen de tu Pedido</h2>
-          <p class="text-xs text-stone-500">Para recoger en sucursal · Pago en local o transferencia</p>
-        </div>
-        <button onclick="closeCheckout()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold flex items-center justify-center">&times;</button>
+  <div id="checkout-modal" class="modal hidden">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div><h2>Resumen de tu pedido</h2><p>Para recoger en sucursal · Pago en local o transferencia</p></div>
+        <button onclick="closeCheckout()" class="x" aria-label="Cerrar">&times;</button>
       </div>
-
-      <div id="cart-items-list" class="divide-y divide-stone-100 my-3 max-h-56 overflow-y-auto"></div>
-
-      <div class="bg-stone-900 text-white p-4 rounded-2xl flex justify-between items-center mb-4">
-        <span class="text-sm font-semibold text-stone-300">Total a pagar</span>
-        <span class="text-2xl font-extrabold text-amber-400">$<span id="modal-total">0</span> MXN</span>
-      </div>
-
-      <form id="order-form" class="space-y-3.5">
-        <div>
-          <label class="block text-xs font-extrabold text-stone-700 uppercase mb-1">Nombre de quien recoge *</label>
-          <input type="text" id="customer-name" required placeholder="Ej. Carlos Mendoza" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-red-600" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-extrabold text-stone-700 uppercase mb-1">WhatsApp / Teléfono (10 dígitos) *</label>
-          <input type="tel" id="customer-phone" required pattern="[0-9]{10}" placeholder="Ej. 8661234567" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-red-600" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-extrabold text-stone-700 uppercase mb-1">Forma de pago *</label>
-          <div class="grid grid-cols-2 gap-2.5">
-            <label class="border-2 border-stone-200 rounded-xl p-3 flex items-center gap-2 cursor-pointer has-[:checked]:border-red-600 has-[:checked]:bg-red-50/60 transition">
-              <input type="radio" name="payment_method" value="efectivo" checked class="accent-red-600" />
-              <span class="text-sm font-bold text-stone-800">💵 Efectivo</span>
-            </label>
-            <label class="border-2 border-stone-200 rounded-xl p-3 flex items-center gap-2 cursor-pointer has-[:checked]:border-red-600 has-[:checked]:bg-red-50/60 transition">
-              <input type="radio" name="payment_method" value="transferencia" class="accent-red-600" />
-              <span class="text-sm font-bold text-stone-800">📲 Transferencia</span>
-            </label>
+      <div id="cart-items-list" class="lines"></div>
+      <div class="totalbox"><span>Total a pagar</span><strong>$<span id="modal-total">0</span> MXN</strong></div>
+      <form id="order-form">
+        <label class="field"><span>Nombre de quien recoge *</span>
+          <input type="text" id="customer-name" required placeholder="Ej. Carlos Mendoza" /></label>
+        <label class="field"><span>WhatsApp / Teléfono (10 dígitos) *</span>
+          <input type="tel" id="customer-phone" required pattern="[0-9]{10}" placeholder="Ej. 8661234567" /></label>
+        <div class="field"><span>Forma de pago *</span>
+          <div class="pay">
+            <label><input type="radio" name="payment_method" value="efectivo" checked /> Efectivo</label>
+            <label><input type="radio" name="payment_method" value="transferencia" /> Transferencia</label>
           </div>
         </div>
-
-        <div>
-          <label class="block text-xs font-extrabold text-stone-700 uppercase mb-1">Notas para cocina (opcional)</label>
-          <input type="text" id="order-notes" placeholder="Ej. Bien doradas, sin cebolla, salsa aparte..." class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-red-600" />
-        </div>
-
-        <button type="submit" id="submit-btn" class="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-md transition">
-          Generar Folio y Pasar a Confirmar
-        </button>
+        <label class="field"><span>Notas para cocina (opcional)</span>
+          <input type="text" id="order-notes" placeholder="Ej. Bien doradas, sin cebolla, salsa aparte..." /></label>
+        <button type="submit" id="submit-btn" class="btn btn-red btn-block">Generar Folio y Pasar a Confirmar</button>
       </form>
     </div>
   </div>
 
-  <!-- Modal Confirmación -->
-  <div id="success-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl p-6 text-center shadow-2xl">
-      <div class="w-14 h-14 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center mx-auto text-2xl font-black mb-3">✓</div>
-      <h2 class="text-2xl font-extrabold text-stone-900">Orden Guardada</h2>
-      <p class="text-xs text-stone-500 mt-1">Tu folio de pedido para recoger es:</p>
-
-      <div class="my-4 bg-stone-100 py-3.5 rounded-2xl border border-stone-200">
-        <span id="confirm-folio" class="text-4xl font-black text-red-600">#101</span>
-        <p id="confirm-time" class="text-xs text-stone-500 mt-1 font-semibold"></p>
-      </div>
-
-      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-left mb-4">
-        <p class="text-xs font-extrabold text-amber-950 uppercase">Paso obligatorio para empezar a cocinar:</p>
-        <p class="text-xs text-amber-800 mt-1">
-          Envía tu resumen por WhatsApp para confirmar tu orden y evitar pedidos no recogidos.
-        </p>
-      </div>
-
-      <a id="whatsapp-link" href="#" target="_blank" class="block w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-xl shadow-md mb-2.5 transition">
-        📲 Confirmar Pedido por WhatsApp
-      </a>
-      <button onclick="resetAfterOrder()" class="w-full text-xs font-bold text-stone-500 hover:text-stone-800 py-2">
-        Hacer otro pedido
-      </button>
+  <div id="success-modal" class="modal hidden" style="align-items:center;padding:1rem">
+    <div class="sheet ok-box" style="border-radius:1.3rem">
+      <div class="check">✓</div>
+      <h2>Orden guardada</h2>
+      <p style="font-size:.85rem;color:var(--mute)">Tu folio de pedido para recoger es:</p>
+      <div class="folio"><span id="confirm-folio">#101</span><p id="confirm-time"></p></div>
+      <div class="warn"><b>Paso obligatorio para empezar a cocinar</b>Envía tu resumen por WhatsApp para confirmar tu orden y evitar pedidos no recogidos.</div>
+      <a id="whatsapp-link" href="#" target="_blank" class="btn btn-ok btn-block" style="margin-bottom:.5rem">Confirmar pedido por WhatsApp</a>
+      <button onclick="resetAfterOrder()" class="link">Hacer otro pedido</button>
     </div>
   </div>
 
@@ -233,54 +160,32 @@
         const items = allProducts.filter(p => p.category === cat);
         if (items.length === 0) return "";
         const meta = categoryMeta[cat] || { title: cat, icon: "🍽️" };
-
         return `
-          <section>
-            <div class="flex items-center gap-2 mb-3">
-              <span class="text-xl">${meta.icon}</span>
-              <h2 class="text-lg font-extrabold text-stone-900">${meta.title}</h2>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <section class="sec">
+            <h2 class="sec-title">${meta.title}</h2>
+            <div class="grid">
               ${items.map(p => `
-                <article class="bg-white rounded-2xl border border-stone-200/90 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between">
+                <article class="card">
                   <div>
-                    ${p.image_webp
-                      ? `<div class="h-36 w-full bg-stone-100 overflow-hidden">
-                           <img src="${p.image_webp}" alt="${p.name}" class="w-full h-full object-cover" loading="lazy" />
-                         </div>`
-                      : `<div class="h-24 w-full bg-gradient-to-br from-stone-100 to-stone-200/70 flex items-center justify-center text-3xl text-stone-400">
-                           ${meta.icon}
-                         </div>`
-                    }
-                    <div class="p-4 pb-2">
-                      <div class="flex items-start justify-between gap-2">
-                        <h3 class="font-extrabold text-stone-900 text-base leading-snug">${p.name}</h3>
-                        <span class="font-extrabold text-red-600 text-base shrink-0">$${p.price}</span>
-                      </div>
-                      ${p.description ? `<p class="text-xs text-stone-500 mt-1 leading-relaxed">${p.description}</p>` : ""}
+                    <div class="ph">${p.image_webp ? `<img src="${p.image_webp}" alt="${p.name}" loading="lazy" />` : meta.icon}</div>
+                    <div class="body">
+                      <h3>${p.name}</h3>
+                      ${p.description ? `<p class="desc">${p.description}</p>` : ""}
+                      <p class="price">$${p.price}</p>
                     </div>
                   </div>
-
-                  <div class="p-4 pt-2 flex items-center justify-between gap-2">
+                  <div class="foot">
                     ${cat === "quesadillas"
-                      ? `<select id="tortilla-${p.id}" class="text-xs font-bold bg-purple-50 text-purple-950 border border-purple-200 rounded-xl px-2.5 py-2 focus:outline-none">
-                           <option value="Maíz Morado">Maíz Morado</option>
-                           <option value="Maíz Normal">Maíz Normal</option>
-                         </select>`
-                      : `<span></span>`
-                    }
-                    <button onclick="addToCart('${p.id}')" class="bg-stone-900 hover:bg-red-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl transition cursor-pointer">
-                      + Agregar
-                    </button>
+                      ? `<select id="tortilla-${p.id}" aria-label="Tipo de tortilla"><option value="Maíz Morado">Maíz Morado</option><option value="Maíz Normal">Maíz Normal</option></select>`
+                      : `<span></span>`}
+                    <button onclick="addToCart('${p.id}')" class="btn btn-red btn-sm">Agregar</button>
                   </div>
-                </article>
-              `).join("")}
+                </article>`).join("")}
             </div>
-          </section>
-        `;
+          </section>`;
       }).join("");
 
-      container.innerHTML = html || `<div class="bg-white rounded-2xl p-8 text-center text-stone-500 border border-stone-200">No hay productos disponibles en esta categoría.</div>`;
+      container.innerHTML = html || `<div class="empty">No hay productos disponibles en esta categoría.</div>`;
     }
 
     window.addToCart = (productId) => {
@@ -330,18 +235,14 @@
         return;
       }
       list.innerHTML = cart.map(item => `
-        <div class="py-3 flex items-center justify-between gap-3">
-          <div>
-            <p class="text-sm font-bold text-stone-900">${item.name}</p>
-            <p class="text-xs text-stone-500">$${item.price} c/u · Subtotal: <strong class="text-stone-700">$${item.price * item.quantity}</strong></p>
+        <div class="line">
+          <div><b>${item.name}</b><small>$${item.price} c/u · Subtotal $${item.price * item.quantity}</small></div>
+          <div class="qty">
+            <button type="button" onclick="changeQty('${item.key}', -1)" aria-label="Quitar uno">−</button>
+            <span>${item.quantity}</span>
+            <button type="button" onclick="changeQty('${item.key}', 1)" aria-label="Agregar uno">+</button>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="changeQty('${item.key}', -1)" class="w-8 h-8 rounded-xl bg-stone-100 hover:bg-stone-200 font-extrabold text-stone-700">-</button>
-            <span class="text-sm font-extrabold w-5 text-center">${item.quantity}</span>
-            <button type="button" onclick="changeQty('${item.key}', 1)" class="w-8 h-8 rounded-xl bg-stone-100 hover:bg-stone-200 font-extrabold text-stone-700">+</button>
-          </div>
-        </div>
-      `).join("");
+        </div>`).join("");
     }
 
     window.openCheckout = () => {
@@ -429,10 +330,8 @@
 
     document.querySelectorAll(".cat-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".cat-btn").forEach(b => {
-          b.className = "cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-700 border border-stone-200 hover:bg-stone-50 whitespace-nowrap transition";
-        });
-        btn.className = "cat-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-red-600 text-white shadow-sm whitespace-nowrap transition";
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("on"));
+        btn.classList.add("on");
         currentCategory = btn.dataset.cat;
         renderMenu();
       });

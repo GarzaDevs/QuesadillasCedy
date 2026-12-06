@@ -3,181 +3,112 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Admin y Pedidos — Quesadillas CEDY</title>
+  <title>Panel de control — Quesadillas CEDY</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Rozha+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css" />
+  <link rel="icon" href="IMAGENES%20CEDI/logo.png" />
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen">
+<body class="panel">
 
-  <!-- Login -->
-  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white max-w-sm w-full p-7 rounded-3xl shadow-lg border border-slate-200">
-      <div class="text-center mb-6">
-        <span class="inline-block bg-red-100 text-red-700 text-xs font-extrabold px-3 py-1 rounded-full mb-2">Acceso Staff</span>
-        <h1 class="text-2xl font-extrabold text-slate-900">Quesadillas CEDY</h1>
-        <p class="text-xs text-slate-500 mt-1">Inicia sesión para gestionar pedidos y menú</p>
-      </div>
-      <form id="login-form" class="space-y-3.5">
-        <input type="email" id="login-email" required placeholder="Correo del encargado" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-red-600" />
-        <input type="password" id="login-pass" required placeholder="Contraseña" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-red-600" />
-        <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold py-3 rounded-xl text-sm shadow transition">
-          Entrar al Panel
-        </button>
+  <div id="login-screen" class="login">
+    <div class="login-card">
+      <img src="IMAGENES%20CEDI/logo.png" alt="Logo Quesadillas CEDY" />
+      <h1>Quesadillas CEDY</h1>
+      <p>Acceso del personal. Inicia sesión para gestionar pedidos y menú.</p>
+      <form id="login-form">
+        <input type="email" id="login-email" required placeholder="Correo del encargado" />
+        <input type="password" id="login-pass" required placeholder="Contraseña" />
+        <button type="submit" class="btn btn-red btn-block">Entrar al panel</button>
       </form>
-      <p id="login-error" class="text-xs text-red-600 font-semibold text-center mt-3 hidden"></p>
+      <p id="login-error" class="err hidden"></p>
     </div>
   </div>
 
-  <!-- Panel Principal -->
-  <div id="dashboard" class="hidden pb-16">
-    <header class="bg-slate-900 text-white px-4 py-3.5 sticky top-0 z-30 shadow-md">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+  <div id="dashboard" class="hidden">
+    <header class="bar">
+      <div class="stripe"></div>
+      <div class="wrap bar-in">
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-extrabold text-base sm:text-lg">Quesadillas CEDY · Control</h1>
-            <span class="text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold">En vivo</span>
-          </div>
-          <p id="user-badge" class="text-[11px] text-slate-400"></p>
+          <div class="brand"><img src="IMAGENES%20CEDI/logo.png" alt="" /><span>Control<span class="live">En vivo</span></span></div>
+          <small id="user-badge"></small>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="toggleSoundAlert()" id="sound-btn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow">
-            🔔 Activar Alarma
-          </button>
-          <button onclick="testAlarm()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-            Probar Sonido
-          </button>
-          <button onclick="switchTab('orders')" id="tab-orders" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-red-600 text-white transition">
-            Pedidos
-          </button>
-          <button onclick="switchTab('menu')" id="tab-menu" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
-            Admin Menú
-          </button>
-          <button onclick="logout()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-red-950 text-slate-300 border border-slate-700 transition">
-            Salir
-          </button>
+        <div class="bar-act">
+          <button onclick="toggleSoundAlert()" id="sound-btn" class="btn btn-gold">🔔 Activar Alarma</button>
+          <button onclick="testAlarm()" class="btn btn-ghost">Probar sonido</button>
+          <button onclick="switchTab('orders')" id="tab-orders" class="btn nav on">Pedidos</button>
+          <button onclick="switchTab('menu')" id="tab-menu" class="btn nav">Admin menú</button>
+          <button onclick="logout()" class="btn btn-ghost">Salir</button>
         </div>
       </div>
     </header>
 
-    <!-- TAB 1: PEDIDOS -->
-    <section id="view-orders" class="max-w-7xl mx-auto px-4 mt-5">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-          <p class="text-xs font-bold text-slate-500">Por confirmar / Cocinar</p>
-          <p id="stat-pending" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-          <p class="text-xs font-bold text-slate-500">Listos para entrega</p>
-          <p id="stat-ready" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-          <p class="text-xs font-bold text-slate-500">Pendiente de cobro</p>
-          <p id="stat-unpaid" class="text-2xl font-extrabold text-red-600 mt-1">$0</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-          <p class="text-xs font-bold text-slate-500">Total cobrado</p>
-          <p id="stat-paid" class="text-2xl font-extrabold text-emerald-700 mt-1">$0</p>
-        </div>
+    <section id="view-orders" class="wrap">
+      <div class="stats">
+        <div class="stat"><p>Por confirmar / cocinar</p><strong id="stat-pending" style="color:var(--gold)">0</strong></div>
+        <div class="stat"><p>Listos para entrega</p><strong id="stat-ready" style="color:#6ea8ff">0</strong></div>
+        <div class="stat"><p>Pendiente de cobro</p><strong id="stat-unpaid" style="color:var(--chile2)">$0</strong></div>
+        <div class="stat"><p>Total cobrado</p><strong id="stat-paid" style="color:var(--ok)">$0</strong></div>
       </div>
-
-      <div class="flex gap-2 overflow-x-auto pb-2 mb-4">
-        <button data-filter="activos" class="filter-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white whitespace-nowrap">Activos</button>
-        <button data-filter="pendiente" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">Por Confirmar</button>
-        <button data-filter="preparando" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">Preparando</button>
-        <button data-filter="listo_para_entrega" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">Listos</button>
-        <button data-filter="por_cobrar" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">Por Cobrar</button>
-        <button data-filter="entregado" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">Entregados</button>
+      <div class="chips">
+        <button data-filter="activos" class="filter-btn chip on">Activos</button>
+        <button data-filter="pendiente" class="filter-btn chip">Por confirmar</button>
+        <button data-filter="preparando" class="filter-btn chip">Preparando</button>
+        <button data-filter="listo_para_entrega" class="filter-btn chip">Listos</button>
+        <button data-filter="por_cobrar" class="filter-btn chip">Por cobrar</button>
+        <button data-filter="entregado" class="filter-btn chip">Entregados</button>
       </div>
-
-      <div id="orders-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      <div id="orders-grid" class="orders"></div>
     </section>
 
-    <!-- TAB 2: ADMINISTRADOR DE MENÚ -->
-    <section id="view-menu" class="max-w-6xl mx-auto px-4 mt-5 hidden">
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs mb-5 flex flex-wrap items-center justify-between gap-3">
+    <section id="view-menu" class="wrap hidden">
+      <div class="adm-head">
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Administrador de Productos</h2>
-          <p class="text-xs text-slate-500">Crea, edita precios/descripciones y sube fotos convertidas automáticamente a WebP.</p>
+          <h2>Administrador de productos</h2>
+          <p>Crea, edita precios y descripciones, y sube fotos que se convierten automáticamente a WebP.</p>
         </div>
-        <button onclick="seedInitialMenu()" id="seed-btn" class="bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold px-4 py-2.5 rounded-xl transition">
-          ⚡ Cargar Menú Base CEDY
-        </button>
+        <button onclick="seedInitialMenu()" id="seed-btn" class="btn btn-gold btn-sm">Cargar menú base CEDY</button>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Formulario Crear / Editar -->
-        <form id="product-form" class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3.5 h-fit">
-          <div class="flex items-center justify-between">
-            <h3 id="form-title" class="font-extrabold text-base text-slate-900">Nuevo Producto</h3>
-            <button type="button" onclick="resetProductForm()" id="cancel-edit-btn" class="text-xs font-bold text-slate-500 hover:text-slate-800 hidden">
-              Cancelar edición
-            </button>
+      <div class="adm">
+        <form id="product-form" class="panel-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+            <h3 id="form-title" style="font-size:1.3rem">Nuevo Producto</h3>
+            <button type="button" onclick="resetProductForm()" id="cancel-edit-btn" class="link hidden">Cancelar edición</button>
           </div>
-
           <input type="hidden" id="edit-product-id" />
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nombre del platillo o bebida *</label>
-            <input type="text" id="prod-name" required placeholder="Ej. Quesadilla de Rajas" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Categoría *</label>
-              <select id="prod-cat" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+          <label class="field"><span>Nombre del platillo o bebida *</span>
+            <input type="text" id="prod-name" required placeholder="Ej. Quesadilla de Rajas" /></label>
+          <div class="two">
+            <label class="field"><span>Categoría *</span>
+              <select id="prod-cat" class="f">
                 <option value="especialidad">Especialidad</option>
                 <option value="quesadillas" selected>Quesadillas</option>
                 <option value="hamburguesas">Hamburguesas</option>
                 <option value="bebidas">Bebidas</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Precio ($ MXN) *</label>
-              <input type="number" id="prod-price" required min="1" step="1" placeholder="55" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
-            </div>
+              </select></label>
+            <label class="field"><span>Precio ($ MXN) *</span>
+              <input type="number" id="prod-price" required min="1" step="1" placeholder="55" /></label>
           </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Descripción corta</label>
-            <input type="text" id="prod-desc" placeholder="Ej. Tortilla hecha a mano, opción maíz morado" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
-          </div>
-
-          <!-- Imagen con conversión automática a WebP -->
-          <div class="border border-dashed border-slate-300 rounded-2xl p-3.5 bg-slate-50">
-            <label class="block text-xs font-extrabold text-slate-700 mb-1">Foto del producto (auto-WebP)</label>
-            <input type="file" id="prod-image-file" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-800" />
-            <p id="webp-info" class="text-[11px] text-slate-500 mt-1.5">Se convierte automáticamente a .webp optimizado.</p>
-
-            <div id="image-preview-box" class="mt-3 hidden">
-              <img id="image-preview" src="" alt="Vista previa WebP" class="w-full h-36 object-cover rounded-xl border border-slate-200 bg-white" />
-              <button type="button" onclick="removeCurrentPhoto()" class="mt-2 w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-extrabold py-2 rounded-xl transition">
-                🗑️ Eliminar foto actual
-              </button>
+          <label class="field"><span>Descripción corta</span>
+            <input type="text" id="prod-desc" placeholder="Ej. Tortilla hecha a mano, opción maíz morado" /></label>
+          <div class="drop">
+            <span style="font-weight:700;font-size:.85rem">Foto del producto (auto-WebP)</span>
+            <input type="file" id="prod-image-file" accept="image/*" style="margin-top:.5rem" />
+            <p id="webp-info">Se convierte automáticamente a .webp optimizado.</p>
+            <div id="image-preview-box" class="hidden">
+              <img id="image-preview" src="" alt="Vista previa WebP" />
+              <button type="button" onclick="removeCurrentPhoto()" class="btn btn-ghost btn-sm btn-block" style="margin-top:.6rem">Eliminar foto actual</button>
             </div>
           </div>
-
-          <label class="flex items-center gap-2 text-xs font-bold text-slate-700 pt-1 cursor-pointer">
-            <input type="checkbox" id="prod-available" checked class="rounded accent-emerald-600 w-4 h-4" />
-            Disponible para venta en el menú
-          </label>
-
-          <button type="submit" id="save-product-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-sm shadow transition">
-            Guardar Producto
-          </button>
+          <label class="chk"><input type="checkbox" id="prod-available" checked /> Disponible para venta en el menú</label>
+          <button type="submit" id="save-product-btn" class="btn btn-ok btn-block">Guardar Producto</button>
         </form>
 
-        <!-- Lista de productos existentes -->
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-            <span class="text-xs font-extrabold uppercase text-slate-500">Productos registrados (<span id="prod-count">0</span>)</span>
-          </div>
-          <div id="admin-products-list" class="divide-y divide-slate-100 max-h-[75vh] overflow-y-auto"></div>
+        <div class="panel-box" style="padding:0;overflow:hidden">
+          <div class="plist-head">Productos registrados (<span id="prod-count">0</span>)</div>
+          <div id="admin-products-list" class="plist"></div>
         </div>
       </div>
     </section>
@@ -238,12 +169,12 @@
       const btn = document.getElementById("sound-btn");
       if (soundEnabled) {
         btn.textContent = "🔊 Alarma Activa";
-        btn.className = "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 transition shadow";
+        btn.className = "btn btn-gold alarm-on";
         playChimeBurst();
       } else {
         stopAlarmLoop();
         btn.textContent = "🔔 Activar Alarma";
-        btn.className = "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow";
+        btn.className = "btn btn-gold";
       }
     };
 
@@ -354,7 +285,7 @@
       });
 
       if (list.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-white p-10 rounded-2xl text-center text-slate-400 font-semibold border border-slate-200">Sin pedidos en esta categoría.</div>`;
+        grid.innerHTML = `<div class="empty" style="grid-column:1/-1">Sin pedidos en esta categoría.</div>`;
         return;
       }
 
@@ -369,80 +300,35 @@
       grid.innerHTML = list.map(o => {
         const isPending = o.order_status === "pendiente";
         return `
-          <div class="bg-white rounded-2xl p-4 border-2 ${isPending ? 'border-amber-400 ring-2 ring-amber-200/60' : 'border-slate-200'} shadow-2xs flex flex-col justify-between">
+          <div class="ord ${isPending ? "new" : ""}">
             <div>
-              <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
-                <div>
-                  <span class="text-2xl font-black text-red-600">#${o.order_number}</span>
-                  <p class="text-[11px] font-bold text-slate-500 mt-0.5">🕒 Hora: ${formatOrderTime(o.created_at)}</p>
-                </div>
-                <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full uppercase ${badges[o.order_status] || ''}">
-                  ${o.order_status.replaceAll("_", " ")}
-                </span>
+              <div class="ord-head">
+                <div><span class="ord-num">#${o.order_number}</span><br><small>Hora: ${formatOrderTime(o.created_at)}</small></div>
+                <span class="badge b-${o.order_status}">${o.order_status.replaceAll("_", " ")}</span>
               </div>
-
-              <div class="mt-3 flex items-center justify-between gap-2">
-                <div>
-                  <p class="font-extrabold text-sm text-slate-900">${o.customer_name}</p>
-                  <p class="text-xs text-slate-500">${o.customer_phone}</p>
-                </div>
-                <a href="https://wa.me/52${o.customer_phone}?text=${encodeURIComponent(`Hola ${o.customer_name}, te contactamos de Quesadillas CEDY por tu orden #${o.order_number}.`)}" target="_blank" class="text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl hover:bg-emerald-100">
-                  WhatsApp
-                </a>
+              <div class="cust">
+                <div><b>${o.customer_name}</b><small>${o.customer_phone}</small></div>
+                <a href="https://wa.me/52${o.customer_phone}?text=${encodeURIComponent(`Hola ${o.customer_name}, te contactamos de Quesadillas CEDY por tu orden #${o.order_number}.`)}" target="_blank" class="btn btn-ok btn-sm">WhatsApp</a>
               </div>
-
-              <ul class="my-3 bg-slate-50 rounded-xl p-3 space-y-1.5 text-xs border border-slate-100">
-                ${(o.items || []).map(i => `
-                  <li class="flex justify-between gap-2">
-                    <span class="text-slate-800"><strong class="font-extrabold">${i.quantity}x</strong> ${i.name}</span>
-                    <span class="font-bold text-slate-700">$${i.price * i.quantity}</span>
-                  </li>
-                `).join("")}
+              <ul class="items">
+                ${(o.items || []).map(i => `<li><span><strong>${i.quantity}x</strong> ${i.name}</span><b>$${i.price * i.quantity}</b></li>`).join("")}
               </ul>
-
-              ${o.notes ? `<div class="text-xs bg-amber-50 text-amber-950 border border-amber-200 rounded-xl p-2.5 mb-3">📝 <strong>Nota:</strong> ${o.notes}</div>` : ""}
+              ${o.notes ? `<div class="nota"><strong>Nota:</strong> ${o.notes}</div>` : ""}
             </div>
-
-            <div class="pt-3 border-t border-slate-100 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase text-slate-500">Pago: ${o.payment_method}</span>
-                <span class="text-lg font-black text-slate-900">$${o.total} MXN</span>
-              </div>
-
+            <div class="ord-foot">
+              <div class="pay-row"><span>Pago: ${o.payment_method}</span><strong>$${o.total} MXN</strong></div>
               ${o.payment_status === "pendiente"
-                ? `<button onclick="markPaid('${o.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2.5 rounded-xl transition cursor-pointer">
-                     💵 Marcar como PAGADO
-                   </button>`
-                : `<div class="w-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-center text-xs font-extrabold py-2 rounded-xl">
-                     ✓ PAGADO
-                   </div>`
-              }
-
-              <div class="grid grid-cols-2 gap-2 pt-1">
+                ? `<button onclick="markPaid('${o.id}')" class="btn btn-ok btn-block btn-sm">Marcar como pagado</button>`
+                : `<div class="paid">✓ Pagado</div>`}
+              <div class="acts">
                 ${o.order_status === "pendiente" ? `
-                  <button onclick="setOrderStatus('${o.id}', 'preparando')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold py-2.5 rounded-xl transition cursor-pointer">
-                    🔥 Confirmar y Cocinar
-                  </button>
-                  <button onclick="setOrderStatus('${o.id}', 'cancelado')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition cursor-pointer">
-                    Cancelar
-                  </button>
-                ` : ""}
-
-                ${o.order_status === "preparando" ? `
-                  <button onclick="setOrderStatus('${o.id}', 'listo_para_entrega')" class="col-span-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold py-2.5 rounded-xl transition cursor-pointer">
-                    ✅ Listo para Recoger
-                  </button>
-                ` : ""}
-
-                ${o.order_status === "listo_para_entrega" ? `
-                  <button onclick="setOrderStatus('${o.id}', 'entregado')" class="col-span-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold py-2.5 rounded-xl transition cursor-pointer">
-                    📦 Entregado en Local
-                  </button>
-                ` : ""}
+                  <button onclick="setOrderStatus('${o.id}', 'preparando')" class="btn btn-red btn-sm">Confirmar y cocinar</button>
+                  <button onclick="setOrderStatus('${o.id}', 'cancelado')" class="btn btn-ghost btn-sm">Cancelar</button>` : ""}
+                ${o.order_status === "preparando" ? `<button onclick="setOrderStatus('${o.id}', 'listo_para_entrega')" class="btn btn-gold btn-sm full">Listo para recoger</button>` : ""}
+                ${o.order_status === "listo_para_entrega" ? `<button onclick="setOrderStatus('${o.id}', 'entregado')" class="btn btn-ghost btn-sm full">Entregado en local</button>` : ""}
               </div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
@@ -465,9 +351,9 @@
     document.querySelectorAll(".filter-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".filter-btn").forEach(b => {
-          b.className = "filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap";
+          b.className = "filter-btn chip";
         });
-        btn.className = "filter-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white whitespace-nowrap";
+        btn.className = "filter-btn chip on";
         currentFilter = btn.dataset.filter;
         renderOrders();
       });
@@ -476,12 +362,8 @@
     window.switchTab = (tab) => {
       document.getElementById("view-orders").classList.toggle("hidden", tab !== "orders");
       document.getElementById("view-menu").classList.toggle("hidden", tab !== "menu");
-      document.getElementById("tab-orders").className = tab === "orders"
-        ? "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-red-600 text-white transition"
-        : "px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition";
-      document.getElementById("tab-menu").className = tab === "menu"
-        ? "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-red-600 text-white transition"
-        : "px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition";
+      document.getElementById("tab-orders").className = "btn nav" + (tab === "orders" ? " on" : "");
+      document.getElementById("tab-menu").className = "btn nav" + (tab === "menu" ? " on" : "");
     };
 
     // --- CONVERSIÓN AUTOMÁTICA A WEBP ---
@@ -544,33 +426,24 @@
     function renderAdminProducts() {
       const list = document.getElementById("admin-products-list");
       if (allProducts.length === 0) {
-        list.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">No hay productos registrados todavía.</div>`;
+        list.innerHTML = `<div class="empty" style="border:0">No hay productos registrados todavía.</div>`;
         return;
       }
 
       list.innerHTML = allProducts.map(p => `
-        <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70">
-          <div class="flex items-center gap-3 min-w-0">
-            ${p.image_webp
-              ? `<img src="${p.image_webp}" alt="${p.name}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />`
-              : `<div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center text-lg shrink-0">🍽️</div>`
-            }
-            <div class="min-w-0">
-              <p class="text-sm font-extrabold truncate ${p.is_available ? 'text-slate-900' : 'text-slate-400 line-through'}">${p.name}</p>
-              <p class="text-xs text-slate-500 capitalize">${p.category} · <strong class="text-slate-800">$${p.price}</strong> · ${p.is_available ? 'Disponible' : 'Agotado'}</p>
+        <div class="prow">
+          <div class="l">
+            ${p.image_webp ? `<img src="${p.image_webp}" alt="${p.name}" />` : `<div class="nophoto">🍽️</div>`}
+            <div style="min-width:0">
+              <b class="${p.is_available ? "" : "off"}">${p.name}</b>
+              <small>${p.category} · <strong>$${p.price}</strong> · ${p.is_available ? "Disponible" : "Agotado"}</small>
             </div>
           </div>
-
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="editProduct('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer">
-              Editar
-            </button>
-            <button onclick="toggleProduct('${p.id}', ${!p.is_available})" class="px-3 py-1.5 rounded-lg text-xs font-bold ${p.is_available ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'} transition cursor-pointer">
-              ${p.is_available ? 'Pausar' : 'Activar'}
-            </button>
+          <div class="r">
+            <button onclick="editProduct('${p.id}')" class="btn btn-ghost btn-sm">Editar</button>
+            <button onclick="toggleProduct('${p.id}', ${!p.is_available})" class="btn btn-sm ${p.is_available ? "btn-ok" : "btn-gold"}">${p.is_available ? "Pausar" : "Activar"}</button>
           </div>
-        </div>
-      `).join("");
+        </div>`).join("");
     }
 
     window.editProduct = (id) => {
