@@ -174,3 +174,10 @@ input:focus{border-color:var(--gold);outline:0}
 .hero h1.wm img{width:100%;max-width:36rem;border-radius:1rem;border:3px solid var(--gold);box-shadow:0 20px 50px rgba(0,0,0,.45)}
 .hero p{margin-top:1.2rem}
 @media(max-width:700px){.hero h1.wm img{max-width:100%}}
+/* portada: dos logos centrados, texto y botones debajo */
+.hero-in{grid-template-columns:auto minmax(0,36rem);justify-content:center;align-items:center;padding-bottom:1.5rem}
+.hero h1.wm img{border:0;box-shadow:none;border-radius:0;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+.hero-sub{text-align:center;padding-bottom:3rem}
+.hero-sub p{margin:0 auto 1.4rem}
+.hero-sub .hero-act{justify-content:center}
+@media(max-width:700px){.hero-in{grid-template-columns:1fr;justify-items:center}}
