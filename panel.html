@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Pedidos — Quesadillas CEDY</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-900 font-sans">
+
+  <!-- Pantalla de Login -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white max-w-sm w-full p-6 rounded-2xl shadow-lg">
+      <h1 class="text-2xl font-black text-red-700 text-center">Quesadillas CEDY</h1>
+      <p class="text-xs text-gray-500 text-center mb-5">Panel de Cocina y Caja</p>
+      <form id="login-form" class="space-y-3">
+        <input type="email" id="login-email" required placeholder="Correo del encargado" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        <input type="password" id="login-pass" required placeholder="Contraseña" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        <button type="submit" class="w-full bg-red-700 text-white font-bold py-3 rounded-xl hover:bg-red-800">Entrar al Panel</button>
+      </form>
+      <p id="login-error" class="text-xs text-red-600 text-center mt-3 hidden"></p>
+    </div>
+  </div>
+
+  <!-- Dashboard Principal -->
+  <div id="dashboard" class="hidden min-h-screen pb-12">
+    <header class="bg-gray-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30">
+      <div>
+        <h1 class="font-black text-lg">🌮 Quesadillas CEDY · Control de Pedidos</h1>
+        <p id="user-badge" class="text-xs text-gray-400"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="switchTab('orders')" id="tab-orders" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white">Pedidos</button>
+        <button onclick="switchTab('menu')" id="tab-menu" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-700 text-gray-200">Menú / Precios</button>
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-800 border border-gray-600">Salir</button>
+      </div>
+    </header>
+
+    <!-- Vista Pedidos -->
+    <div id="view-orders" class="max-w-6xl mx-auto px-4 mt-4">
+      <!-- Resumen rápido -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+        <div class="bg-white p-3.5 rounded-xl shadow-sm">
+          <p class="text-xs text-gray-500 font-bold">Activos ahora</p>
+          <p id="stat-active" class="text-2xl font-black text-amber-600">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl shadow-sm">
+          <p class="text-xs text-gray-500 font-bold">Listos p/ recoger</p>
+          <p id="stat-ready" class="text-2xl font-black text-blue-600">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl shadow-sm">
+          <p class="text-xs text-gray-500 font-bold">Por cobrar ($)</p>
+          <p id="stat-unpaid" class="text-2xl font-black text-red-600">$0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl shadow-sm">
+          <p class="text-xs text-gray-500 font-bold">Cobrado ($)</p>
+          <p id="stat-paid" class="text-2xl font-black text-green-700">$0</p>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="flex gap-2 overflow-x-auto pb-2 mb-4">
+        <button data-filter="activos" class="filter-btn bg-gray-900 text-white px-3.5 py-1.5 rounded-full text-xs font-bold">Activos</button>
+        <button data-filter="pendiente" class="filter-btn bg-white text-gray-700 px-3.5 py-1.5 rounded-full text-xs font-bold border">Pendientes</button>
+        <button data-filter="preparando" class="filter-btn bg-white text-gray-700 px-3.5 py-1.5 rounded-full text-xs font-bold border">Preparando</button>
+        <button data-filter="listo_para_entrega" class="filter-btn bg-white text-gray-700 px-3.5 py-1.5 rounded-full text-xs font-bold border">Listos</button>
+        <button data-filter="por_cobrar" class="filter-btn bg-white text-gray-700 px-3.5 py-1.5 rounded-full text-xs font-bold border">Pendientes de Pago</button>
+        <button data-filter="entregado" class="filter-btn bg-white text-gray-700 px-3.5 py-1.5 rounded-full text-xs font-bold border">Entregados</button>
+      </div>
+
+      <div id="orders-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- Vista Administración de Menú -->
+    <div id="view-menu" class="max-w-4xl mx-auto px-4 mt-4 hidden">
+      <div class="bg-white p-4 rounded-xl shadow-sm mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-black text-base">Catálogo de Productos</h2>
+          <p class="text-xs text-gray-500">Activa o desactiva platillos según disponibilidad del día.</p>
+        </div>
+        <button onclick="seedInitialMenu()" id="seed-btn" class="bg-amber-600 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-amber-700">
+          ⚡ Cargar Menú Base CEDY
+        </button>
+      </div>
+
+      <!-- Agregar nuevo producto -->
+      <form id="add-product-form" class="bg-white p-4 rounded-xl shadow-sm mb-4 grid grid-cols-1 sm:grid-cols-5 gap-2">
+        <input type="text" id="prod-name" required placeholder="Nombre (ej. Quesadilla Rajas)" class="sm:col-span-2 border rounded-lg px-3 py-2 text-xs" />
+        <select id="prod-cat" class="border rounded-lg px-3 py-2 text-xs">
+          <option value="especialidad">Especialidad</option>
+          <option value="quesadillas" selected>Quesadillas</option>
+          <option value="hamburguesas">Hamburguesas</option>
+          <option value="bebidas">Bebidas</option>
+        </select>
+        <input type="number" id="prod-price" required placeholder="Precio ($)" class="border rounded-lg px-3 py-2 text-xs" />
+        <button type="submit" class="bg-green-700 text-white font-bold rounded-lg px-3 py-2 text-xs">+ Agregar</button>
+      </form>
+
+      <div id="admin-products-list" class="bg-white rounded-xl shadow-sm divide-y"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, onSnapshot, query, orderBy, doc, updateDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB889rCeZlr7tq5XBnREEAkrl1ZnCFbrVc",
+      authDomain: "quesadillas-cedy.firebaseapp.com",
+      projectId: "quesadillas-cedy",
+      storageBucket: "quesadillas-cedy.firebasestorage.app",
+      messagingSenderId: "801285384466",
+      appId: "1:801285384466:web:c5cf89b8036b12c253ebcb"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let allOrders = [];
+    let currentFilter = "activos";
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("dashboard").classList.remove("hidden");
+        document.getElementById("user-badge").textContent = user.email;
+        listenOrders();
+        listenProducts();
+      } else {
+        document.getElementById("login-screen").classList.remove("hidden");
+        document.getElementById("dashboard").classList.add("hidden");
+      }
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const pass = document.getElementById("login-pass").value;
+      const errEl = document.getElementById("login-error");
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        errEl.classList.add("hidden");
+      } catch (err) {
+        errEl.textContent = "Correo o contraseña incorrectos.";
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    window.logout = () => signOut(auth);
+
+    function listenOrders() {
+      const q = query(collection(db, "orders"), orderBy("order_number", "desc"));
+      onSnapshot(q, (snap) => {
+        allOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateStats();
+        renderOrders();
+      });
+    }
+
+    function updateStats() {
+      const active = allOrders.filter(o => ["pendiente", "preparando"].includes(o.order_status)).length;
+      const ready = allOrders.filter(o => o.order_status === "listo_para_entrega").length;
+      const unpaid = allOrders.filter(o => o.payment_status === "pendiente" && o.order_status !== "cancelado")
+                              .reduce((s, o) => s + Number(o.total || 0), 0);
+      const paid = allOrders.filter(o => o.payment_status === "pagado")
+                            .reduce((s, o) => s + Number(o.total || 0), 0);
+
+      document.getElementById("stat-active").textContent = active;
+      document.getElementById("stat-ready").textContent = ready;
+      document.getElementById("stat-unpaid").textContent = `$${unpaid}`;
+      document.getElementById("stat-paid").textContent = `$${paid}`;
+    }
+
+    function renderOrders() {
+      const grid = document.getElementById("orders-grid");
+      const filtered = allOrders.filter(o => {
+        if (currentFilter === "activos") return ["pendiente", "preparando", "listo_para_entrega"].includes(o.order_status);
+        if (currentFilter === "por_cobrar") return o.payment_status === "pendiente" && o.order_status !== "cancelado";
+        return o.order_status === currentFilter;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-xl text-center text-gray-500 text-sm">No hay pedidos en esta vista.</div>`;
+        return;
+      }
+
+      const statusBadge = {
+        pendiente: "bg-amber-100 text-amber-800",
+        preparando: "bg-orange-100 text-orange-800",
+        listo_para_entrega: "bg-blue-100 text-blue-800",
+        entregado: "bg-gray-200 text-gray-700",
+        cancelado: "bg-red-100 text-red-700"
+      };
+
+      grid.innerHTML = filtered.map(o => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center border-b pb-2">
+              <span class="text-xl font-black text-red-700">#${o.order_number}</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full uppercase ${statusBadge[o.order_status] || ''}">
+                ${o.order_status.replaceAll("_", " ")}
+              </span>
+            </div>
+
+            <div class="mt-2">
+              <p class="font-bold text-sm text-gray-900">${o.customer_name}</p>
+              <a href="https://wa.me/52${o.customer_phone}" target="_blank" class="text-xs text-green-700 font-semibold">
+                📲 ${o.customer_phone} (Enviar WhatsApp)
+              </a>
+            </div>
+
+            <ul class="my-3 bg-gray-50 rounded-xl p-2.5 space-y-1 text-xs">
+              ${(o.items || []).map(i => `
+                <li class="flex justify-between">
+                  <span><strong>${i.quantity}x</strong> ${i.name}</span>
+                  <span class="font-semibold">$${i.price * i.quantity}</span>
+                </li>
+              `).join("")}
+            </ul>
+
+            ${o.notes ? `<p class="text-xs bg-amber-50 text-amber-900 p-2 rounded-lg mb-2">📝 ${o.notes}</p>` : ""}
+          </div>
+
+          <div class="pt-2 border-t space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-xs uppercase font-bold text-gray-500">Pago: ${o.payment_method}</span>
+              <span class="text-base font-black">$${o.total} MXN</span>
+            </div>
+
+            <!-- Estado de pago -->
+            ${o.payment_status === "pendiente" ? `
+              <button onclick="markPaid('${o.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black py-2 rounded-lg">
+                💵 Marcar como PAGADO
+              </button>
+            ` : `
+              <div class="w-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-center text-xs font-black py-1.5 rounded-lg">
+                ✓ PAGADO
+              </div>
+            `}
+
+            <!-- Botones de flujo de cocina/entrega -->
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              ${o.order_status === "pendiente" ? `
+                <button onclick="setOrderStatus('${o.id}', 'preparando')" class="bg-orange-500 text-white text-xs font-bold py-2 rounded-lg">👨‍🍳 Preparar</button>
+                <button onclick="setOrderStatus('${o.id}', 'cancelado')" class="bg-gray-200 text-gray-700 text-xs font-bold py-2 rounded-lg">Cancelar</button>
+              ` : ""}
+              ${o.order_status === "preparando" ? `
+                <button onclick="setOrderStatus('${o.id}', 'listo_para_entrega')" class="col-span-2 bg-blue-600 text-white text-xs font-bold py-2 rounded-lg">✅ Listo para recoger</button>
+              ` : ""}
+              ${o.order_status === "listo_para_entrega" ? `
+                <button onclick="setOrderStatus('${o.id}', 'entregado')" class="col-span-2 bg-gray-900 text-white text-xs font-bold py-2 rounded-lg">📦 Marcar Entregado</button>
+              ` : ""}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.markPaid = async (id) => {
+      await updateDoc(doc(db, "orders", id), {
+        payment_status: "pagado",
+        paid_at: serverTimestamp()
+      });
+    };
+
+    window.setOrderStatus = async (id, status) => {
+      const payload = { order_status: status };
+      if (status === "entregado") payload.delivered_at = serverTimestamp();
+      await updateDoc(doc(db, "orders", id), payload);
+    };
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => {
+          b.classList.remove("bg-gray-900", "text-white");
+          b.classList.add("bg-white", "text-gray-700");
+        });
+        btn.classList.add("bg-gray-900", "text-white");
+        btn.classList.remove("bg-white", "text-gray-700");
+        currentFilter = btn.dataset.filter;
+        renderOrders();
+      });
+    });
+
+    window.switchTab = (tab) => {
+      document.getElementById("view-orders").classList.toggle("hidden", tab !== "orders");
+      document.getElementById("view-menu").classList.toggle("hidden", tab !== "menu");
+      document.getElementById("tab-orders").className = tab === "orders"
+        ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white"
+        : "px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-700 text-gray-200";
+      document.getElementById("tab-menu").className = tab === "menu"
+        ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white"
+        : "px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-700 text-gray-200";
+    };
+
+    function listenProducts() {
+      onSnapshot(collection(db, "products"), (snap) => {
+        const list = document.getElementById("admin-products-list");
+        const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        list.innerHTML = items.map(p => `
+          <div class="p-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-bold ${p.is_available ? 'text-gray-900' : 'text-gray-400 line-through'}">${p.name}</p>
+              <p class="text-xs text-gray-500 capitalize">${p.category} · $${p.price}</p>
+            </div>
+            <button onclick="toggleProduct('${p.id}', ${!p.is_available})" class="text-xs font-bold px-3 py-1.5 rounded-lg ${p.is_available ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-600'}">
+              ${p.is_available ? 'Disponible' : 'Agotado'}
+            </button>
+          </div>
+        `).join("");
+      });
+    }
+
+    window.toggleProduct = async (id, state) => {
+      await updateDoc(doc(db, "products", id), { is_available: state });
+    };
+
+    document.getElementById("add-product-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "products"), {
+        name: document.getElementById("prod-name").value.trim(),
+        category: document.getElementById("prod-cat").value,
+        price: Number(document.getElementById("prod-price").value),
+        description: "",
+        is_available: true
+      });
+      e.target.reset();
+    });
+
+    window.seedInitialMenu = async () => {
+      const btn = document.getElementById("seed-btn");
+      btn.disabled = true;
+      btn.textContent = "Cargando menú...";
+      const menuBase = [
+        { name: "Pozole rojo 1/2", category: "especialidad", price: 85, description: "Orden de medio litro", is_available: true },
+        { name: "Pozole rojo 1L", category: "especialidad", price: 120, description: "Orden de un litro para llevar", is_available: true },
+        { name: "Quesadilla de Rajas", category: "quesadillas", price: 55, description: "Disponible en maíz morado", is_available: true },
+        { name: "Quesadilla de Cochinita", category: "quesadillas", price: 55, description: "Disponible en maíz morado", is_available: true },
+        { name: "Quesadilla de Pibil", category: "quesadillas", price: 55, description: "Disponible en maíz morado", is_available: true },
+        { name: "Quesadilla de Chicharrón", category: "quesadillas", price: 55, description: "Disponible en maíz morado", is_available: true },
+        { name: "Quesadilla de Picadillo", category: "quesadillas", price: 55, description: "Disponible en maíz morado", is_available: true },
+        { name: "Quesadilla de Nopal", category: "quesadillas", price: 55, description: "Disponible en maíz morado", is_available: true },
+        { name: "Quesadilla de Champiñón", category: "quesadillas", price: 55, description: "Disponible en maíz morado", is_available: true },
+        { name: "Hamburguesa con papas", category: "hamburguesas", price: 135, description: "Incluye orden de papas", is_available: true },
+        { name: "Orden de papas", category: "hamburguesas", price: 75, description: "Papas a la francesa", is_available: true },
+        { name: "Agua de jamaica con guayaba", category: "bebidas", price: 55, description: "Agua fresca natural", is_available: true },
+        { name: "Limonada natural", category: "bebidas", price: 55, description: "Recién preparada", is_available: true },
+        { name: "Refresco", category: "bebidas", price: 30, description: "Variedad de sabores", is_available: true },
+        { name: "Botella de agua", category: "bebidas", price: 30, description: "Agua purificada", is_available: true },
+        { name: "Tecate light / roja", category: "bebidas", price: 25, description: "Cerveza", is_available: true },
+        { name: "Cerveza Indio", category: "bebidas", price: 25, description: "Cerveza", is_available: true },
+        { name: "Cerveza XX", category: "bebidas", price: 30, description: "Cerveza", is_available: true },
+        { name: "Amstel Ultra", category: "bebidas", price: 35, description: "Cerveza", is_available: true },
+        { name: "Bohemia cristal / oscura", category: "bebidas", price: 35, description: "Cerveza", is_available: true },
+        { name: "Miller High Life", category: "bebidas", price: 45, description: "Cerveza", is_available: true },
+        { name: "Preparación de clamato", category: "bebidas", price: 35, description: "Vaso preparado", is_available: true },
+        { name: "Cerveza Sol Clamato", category: "bebidas", price: 35, description: "Preparada", is_available: true }
+      ];
+      for (const item of menuBase) {
+        await addDoc(collection(db, "products"), item);
+      }
+      btn.textContent = "✓ Menú Cargado";
+    };
+  </script>
+</body>
+</html>
