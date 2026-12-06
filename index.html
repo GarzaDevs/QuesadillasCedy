@@ -107,6 +107,22 @@
     </div>
   </div>
 
+  <div id="product-modal" class="modal hidden" style="align-items:center;padding:1rem" onclick="if(event.target===this)closeProduct()">
+    <div class="sheet pm">
+      <button onclick="closeProduct()" class="x pm-x" aria-label="Cerrar">&times;</button>
+      <div class="pm-img" id="pm-img"></div>
+      <div class="pm-body">
+        <h2 id="pm-name"></h2>
+        <p id="pm-desc" class="pm-desc"></p>
+        <p class="price" id="pm-price"></p>
+        <div class="pm-foot">
+          <select id="pm-tor" class="hidden" aria-label="Tipo de tortilla"><option value="Maíz Morado">Maíz Morado</option><option value="Maíz Normal">Maíz Normal</option></select>
+          <button onclick="addFromModal()" class="btn btn-red">Agregar al pedido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, getDocs, query, where, doc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -166,7 +182,7 @@
             <div class="grid">
               ${items.map(p => `
                 <article class="card">
-                  <div>
+                  <div class="clk" onclick="openProduct('${p.id}')" role="button" tabindex="0" aria-label="Ver ${p.name}" onkeydown="if(event.key==='Enter')openProduct('${p.id}')">
                     <div class="ph">${p.image_webp ? `<img src="${p.image_webp}" alt="${p.name}" loading="lazy" />` : meta.icon}</div>
                     <div class="body">
                       <h3>${p.name}</h3>
@@ -336,6 +352,32 @@
         renderMenu();
       });
     });
+
+    let pmId = null;
+    window.openProduct = (id) => {
+      const p = allProducts.find(x => x.id === id);
+      if (!p) return;
+      pmId = id;
+      const meta = categoryMeta[p.category] || { icon: "🍽️" };
+      document.getElementById("pm-img").innerHTML = p.image_webp ? `<img src="${p.image_webp}" alt="${p.name}" />` : `<span>${meta.icon}</span>`;
+      document.getElementById("pm-name").textContent = p.name;
+      document.getElementById("pm-desc").textContent = p.description || "";
+      document.getElementById("pm-price").textContent = `$${p.price} MXN`;
+      const tor = document.getElementById("pm-tor");
+      const isQ = p.category === "quesadillas";
+      tor.classList.toggle("hidden", !isQ);
+      if (isQ) { const cs = document.getElementById(`tortilla-${id}`); if (cs) tor.value = cs.value; }
+      document.getElementById("product-modal").classList.remove("hidden");
+    };
+    window.closeProduct = () => document.getElementById("product-modal").classList.add("hidden");
+    window.addFromModal = () => {
+      if (!pmId) return;
+      const cs = document.getElementById(`tortilla-${pmId}`);
+      if (cs) cs.value = document.getElementById("pm-tor").value;
+      addToCart(pmId);
+      closeProduct();
+    };
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeProduct(); });
 
     loadProducts();
   </script>

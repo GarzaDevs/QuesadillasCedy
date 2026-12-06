@@ -35,8 +35,7 @@
           <small id="user-badge"></small>
         </div>
         <div class="bar-act">
-          <button onclick="toggleSoundAlert()" id="sound-btn" class="btn btn-gold">🔔 Activar Alarma</button>
-          <button onclick="testAlarm()" class="btn btn-ghost">Probar sonido</button>
+          <span id="sound-hint" class="live">Alarma activa</span>
           <button onclick="switchTab('orders')" id="tab-orders" class="btn nav on">Pedidos</button>
           <button onclick="switchTab('menu')" id="tab-menu" class="btn nav">Admin menú</button>
           <button onclick="logout()" class="btn btn-ghost">Salir</button>
@@ -136,16 +135,34 @@
     let allProducts = [];
     let currentFilter = "activos";
     let currentWebpBase64 = "";
-    let soundEnabled = false;
+    let soundEnabled = true;
     let isFirstOrdersSnapshot = true;
     let knownOrderIds = new Set();
     let alarmInterval = null;
 
-    // --- ALARMA SONORA FUERTE (Web Audio API) ---
+    // --- ALARMA SONORA SIEMPRE ACTIVA (Web Audio API) ---
+    let audioCtx = null;
+    function getAudioCtx() {
+      const A = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new A();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+    function updateSoundHint() {
+      const h = document.getElementById("sound-hint");
+      if (!h) return;
+      const ok = audioCtx && audioCtx.state === "running";
+      h.textContent = ok ? "Alarma activa" : "Toca la pantalla para activar el sonido";
+      h.style.color = ok ? "" : "var(--gold)";
+      h.style.borderColor = ok ? "" : "var(--gold)";
+    }
+    ["click", "keydown", "touchstart"].forEach(ev =>
+      document.addEventListener(ev, () => { getAudioCtx(); setTimeout(updateSoundHint, 200); }, { passive: true }));
+    setInterval(updateSoundHint, 2000);
     function playChimeBurst() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
+        const ctx = getAudioCtx();
         const notes = [880, 1174.66, 880, 1174.66];
         notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
@@ -164,21 +181,7 @@
       }
     }
 
-    window.toggleSoundAlert = () => {
-      soundEnabled = !soundEnabled;
-      const btn = document.getElementById("sound-btn");
-      if (soundEnabled) {
-        btn.textContent = "🔊 Alarma Activa";
-        btn.className = "btn btn-gold alarm-on";
-        playChimeBurst();
-      } else {
-        stopAlarmLoop();
-        btn.textContent = "🔔 Activar Alarma";
-        btn.className = "btn btn-gold";
-      }
-    };
-
-    window.testAlarm = () => playChimeBurst();
+    
 
     function startAlarmLoop() {
       if (!soundEnabled || alarmInterval) return;
