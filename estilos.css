@@ -226,3 +226,12 @@ input:focus{border-color:var(--gold);outline:0}
 .tk .btn{padding:1rem;font-size:1rem}
 @media(max-width:900px){.kds{grid-template-columns:1fr}.kcol{min-height:0}}
 .acts3{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+/* ===== Caja unificada ===== */
+.pos{display:grid;grid-template-columns:minmax(0,1fr) 25rem;gap:1.2rem;align-items:start}
+.pos .grid{grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr))}
+.pos .sec{margin-bottom:1.8rem}.pos .sec-title{font-size:1.5rem}
+.cartbox{position:sticky;top:5.5rem;max-height:calc(100vh - 7rem);overflow-y:auto}
+.stat small{display:block;color:var(--mute);font-size:.7rem;margin-top:.2rem;text-transform:capitalize}
+#print-area{display:none}
+@media(max-width:1000px){.pos{grid-template-columns:1fr}.cartbox{position:static;max-height:none}}
+@media print{body *{visibility:hidden}#print-area,#print-area *{visibility:visible}#print-area{display:block;position:absolute;left:0;top:0;width:72mm;color:#000;background:#fff;font:12px/1.4 monospace;padding:4mm}}
