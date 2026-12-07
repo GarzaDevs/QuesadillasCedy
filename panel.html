@@ -31,11 +31,12 @@
       <div class="stripe"></div>
       <div class="wrap bar-in">
         <div>
-          <div class="brand"><img src="LOGO.png" alt="" /><span>Control<span class="live">En vivo</span></span></div>
+          <div class="brand"><img src="LOGO.png" alt="" /><span>Caja y administración<span class="live">En vivo</span></span></div>
           <small id="user-badge"></small>
         </div>
         <div class="bar-act">
-          <span id="sound-hint" class="live">Alarma activa</span>
+          <a class="btn nav" href="index.html">Tomar orden</a>
+          <a class="btn nav" href="cocina.html">Cocina</a>
           <button onclick="switchTab('orders')" id="tab-orders" class="btn nav on">Pedidos</button>
           <button onclick="switchTab('menu')" id="tab-menu" class="btn nav">Admin menú</button>
           <button onclick="logout()" class="btn btn-ghost">Salir</button>
@@ -45,14 +46,14 @@
 
     <section id="view-orders" class="wrap">
       <div class="stats">
-        <div class="stat"><p>Por confirmar / cocinar</p><strong id="stat-pending" style="color:var(--gold)">0</strong></div>
-        <div class="stat"><p>Listos para entrega</p><strong id="stat-ready" style="color:#6ea8ff">0</strong></div>
-        <div class="stat"><p>Pendiente de cobro</p><strong id="stat-unpaid" style="color:var(--chile2)">$0</strong></div>
-        <div class="stat"><p>Total cobrado</p><strong id="stat-paid" style="color:var(--ok)">$0</strong></div>
+        <div class="stat"><p>En cocina hoy</p><strong id="stat-pending" style="color:var(--gold)">0</strong></div>
+        <div class="stat"><p>Listas por entregar</p><strong id="stat-ready" style="color:#6ea8ff">0</strong></div>
+        <div class="stat"><p>Por cobrar hoy</p><strong id="stat-unpaid" style="color:var(--chile2)">$0</strong></div>
+        <div class="stat"><p>Cobrado hoy</p><strong id="stat-paid" style="color:var(--ok)">$0</strong></div>
       </div>
       <div class="chips">
         <button data-filter="activos" class="filter-btn chip on">Activos</button>
-        <button data-filter="pendiente" class="filter-btn chip">Por confirmar</button>
+        <button data-filter="pendiente" class="filter-btn chip">En cola</button>
         <button data-filter="preparando" class="filter-btn chip">Preparando</button>
         <button data-filter="listo_para_entrega" class="filter-btn chip">Listos</button>
         <button data-filter="por_cobrar" class="filter-btn chip">Por cobrar</button>
@@ -116,7 +117,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, onSnapshot, query, orderBy, doc, updateDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, onSnapshot, query, orderBy, limit, doc, updateDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyB889rCeZlr7tq5XBnREEAkrl1ZnCFbrVc",
@@ -135,7 +136,7 @@
     let allProducts = [];
     let currentFilter = "activos";
     let currentWebpBase64 = "";
-    let soundEnabled = true;
+    let soundEnabled = false;
     let isFirstOrdersSnapshot = true;
     let knownOrderIds = new Set();
     let alarmInterval = null;
@@ -241,7 +242,7 @@
     }
 
     function listenOrders() {
-      const q = query(collection(db, "orders"), orderBy("order_number", "desc"));
+      const q = query(collection(db, "orders"), orderBy("order_number", "desc"), limit(150));
       onSnapshot(q, (snap) => {
         const incoming = snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
@@ -266,17 +267,12 @@
     }
 
     function updateStats() {
-      const pending = allOrders.filter(o => o.order_status === "pendiente").length;
-      const ready = allOrders.filter(o => o.order_status === "listo_para_entrega").length;
-      const unpaid = allOrders.filter(o => o.payment_status === "pendiente" && o.order_status !== "cancelado")
-                              .reduce((s, o) => s + Number(o.total || 0), 0);
-      const paid = allOrders.filter(o => o.payment_status === "pagado")
-                            .reduce((s, o) => s + Number(o.total || 0), 0);
-
-      document.getElementById("stat-pending").textContent = pending;
-      document.getElementById("stat-ready").textContent = ready;
-      document.getElementById("stat-unpaid").textContent = `$${unpaid}`;
-      document.getElementById("stat-paid").textContent = `$${paid}`;
+      const t = allOrders.filter(o => !o.created_at || !o.created_at.toDate || o.created_at.toDate().toDateString() === new Date().toDateString());
+      const sum = (l) => l.reduce((a, o) => a + Number(o.total || 0), 0);
+      document.getElementById("stat-pending").textContent = t.filter(o => ["pendiente", "preparando"].includes(o.order_status)).length;
+      document.getElementById("stat-ready").textContent = t.filter(o => o.order_status === "listo_para_entrega").length;
+      document.getElementById("stat-unpaid").textContent = `$${sum(t.filter(o => o.payment_status === "pendiente" && o.order_status !== "cancelado"))}`;
+      document.getElementById("stat-paid").textContent = `$${sum(t.filter(o => o.payment_status === "pagado"))}`;
     }
 
     function renderOrders() {
@@ -301,43 +297,45 @@
       };
 
       grid.innerHTML = list.map(o => {
-        const isPending = o.order_status === "pendiente";
+        const title = o.order_type === "mesa" ? `Mesa ${o.table}` : o.order_type === "llamada" ? `Llamada · ${o.customer_name}` : `Para llevar · ${o.customer_name}`;
+        const phone = o.customer_phone ? `<a href="tel:${o.customer_phone}" style="color:var(--gold)">${o.customer_phone}</a>` : "";
+        const open = o.payment_status === "pendiente" && o.order_status !== "cancelado";
         return `
-          <div class="ord ${isPending ? "new" : ""}">
+          <div class="ord">
             <div>
               <div class="ord-head">
-                <div><span class="ord-num">#${o.order_number}</span><br><small>Hora: ${formatOrderTime(o.created_at)}</small></div>
+                <div><span class="ord-num">#${o.order_number}</span><br><small>${formatOrderTime(o.created_at)}${o.waiter ? " · " + o.waiter : ""}</small></div>
                 <span class="badge b-${o.order_status}">${o.order_status.replaceAll("_", " ")}</span>
               </div>
-              <div class="cust">
-                <div><b>${o.customer_name}</b><small>${o.customer_phone}</small></div>
-                <a href="https://wa.me/52${o.customer_phone}?text=${encodeURIComponent(`Hola ${o.customer_name}, te contactamos de Quesadillas CEDY por tu orden #${o.order_number}.`)}" target="_blank" class="btn btn-ok btn-sm">WhatsApp</a>
-              </div>
-              <ul class="items">
+              <p class="tk-title" style="font-size:1.25rem;margin:.7rem 0 .1rem">${title}</p>
+              <small>${phone}</small>
+              <ul class="items" style="margin-top:.7rem">
                 ${(o.items || []).map(i => `<li><span><strong>${i.quantity}x</strong> ${i.name}</span><b>$${i.price * i.quantity}</b></li>`).join("")}
               </ul>
               ${o.notes ? `<div class="nota"><strong>Nota:</strong> ${o.notes}</div>` : ""}
             </div>
             <div class="ord-foot">
-              <div class="pay-row"><span>Pago: ${o.payment_method}</span><strong>$${o.total} MXN</strong></div>
-              ${o.payment_status === "pendiente"
-                ? `<button onclick="markPaid('${o.id}')" class="btn btn-ok btn-block btn-sm">Marcar como pagado</button>`
-                : `<div class="paid">✓ Pagado</div>`}
+              <div class="pay-row"><span>${o.payment_status === "pagado" ? "Pagado · " + (o.payment_method || "") : "Por cobrar"}</span><strong>$${o.total} MXN</strong></div>
+              ${open ? `<div class="acts3">
+                  <button onclick="markPaid('${o.id}','efectivo')" class="btn btn-ok btn-sm">Efectivo</button>
+                  <button onclick="markPaid('${o.id}','tarjeta')" class="btn btn-ok btn-sm">Tarjeta</button>
+                  <button onclick="markPaid('${o.id}','transferencia')" class="btn btn-ok btn-sm">Transf.</button></div>`
+                : o.payment_status === "pagado" ? `<div class="paid">✓ Pagado</div>` : ""}
               <div class="acts">
-                ${o.order_status === "pendiente" ? `
-                  <button onclick="setOrderStatus('${o.id}', 'preparando')" class="btn btn-red btn-sm">Confirmar y cocinar</button>
-                  <button onclick="setOrderStatus('${o.id}', 'cancelado')" class="btn btn-ghost btn-sm">Cancelar</button>` : ""}
-                ${o.order_status === "preparando" ? `<button onclick="setOrderStatus('${o.id}', 'listo_para_entrega')" class="btn btn-gold btn-sm full">Listo para recoger</button>` : ""}
-                ${o.order_status === "listo_para_entrega" ? `<button onclick="setOrderStatus('${o.id}', 'entregado')" class="btn btn-ghost btn-sm full">Entregado en local</button>` : ""}
+                ${o.order_status === "listo_para_entrega" ? `<button onclick="setOrderStatus('${o.id}', 'entregado')" class="btn btn-gold btn-sm full">Marcar entregada</button>` : ""}
+                ${["pendiente", "preparando"].includes(o.order_status) ? `<button onclick="cancelOrder('${o.id}')" class="btn btn-ghost btn-sm full">Cancelar orden</button>` : ""}
               </div>
             </div>
           </div>`;
       }).join("");
     }
 
-    window.markPaid = async (id) => {
+    window.cancelOrder = (id) => { if (confirm("¿Cancelar esta orden?")) setOrderStatus(id, "cancelado"); };
+
+    window.markPaid = async (id, method) => {
       await updateDoc(doc(db, "orders", id), {
         payment_status: "pagado",
+        payment_method: method || "efectivo",
         paid_at: serverTimestamp()
       });
     };

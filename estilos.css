@@ -196,3 +196,33 @@ input:focus{border-color:var(--gold);outline:0}
 .pm-desc{color:var(--mute);margin-top:.5rem;font-size:.95rem}
 .pm-foot{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:1rem}
 .pm-foot .btn{flex:1}
+/* ===== OPERACIÓN: meseros, cocina y caja ===== */
+.search{width:100%;background:#120a1b;color:var(--ink);border:1.5px solid var(--line);border-radius:2rem;padding:.8rem 1.2rem;font:500 1rem var(--font-b)}
+.search:focus{border-color:var(--gold);outline:0}
+.top .brand span{font-size:1.15rem}
+.card .body{padding-bottom:.2rem}
+.card .desc{font-size:.8rem}
+.pay3{grid-template-columns:repeat(3,1fr)}
+.pay3 label{justify-content:center;padding:.7rem .3rem;font-size:.85rem}
+.toast{position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:80;background:#0f0718;border:2px solid var(--ok);color:var(--ink);padding:.8rem 1.3rem;border-radius:.8rem;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:92vw}
+.toast.bad{border-color:var(--chile2)}
+.line.ready{background:rgba(52,211,153,.1);border-left:4px solid var(--ok);padding-left:.8rem}
+.kds-body{padding-bottom:0}
+.kds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;padding:1rem;align-items:start}
+.kcol{background:#1b0f29;border:1px solid var(--line);border-radius:1rem;padding:1rem;min-height:70vh}
+.kcol h2{font-size:1.4rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between}
+.cnt{font:800 1rem var(--font-b);background:var(--card);border-radius:2rem;padding:.1rem .8rem}
+.kcol.alert{border-color:var(--gold);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(238,176,44,.25)}}
+.tk{background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:1rem;margin-bottom:1rem}
+.tk.warn{border-color:var(--gold)}.tk.late{border-color:var(--chile2);background:#3a1620}
+.tk-head{display:flex;justify-content:space-between;align-items:center}
+.tk-time{font:800 1.1rem var(--font-b);color:var(--mute)}
+.tk.warn .tk-time{color:var(--gold)}.tk.late .tk-time{color:var(--chile2)}
+.tk-title{font:400 1.5rem var(--font-d);margin:.2rem 0}
+.tk-items{list-style:none;padding:0;margin:.8rem 0;display:grid;gap:.5rem;font-size:1.15rem;font-weight:600}
+.tk-items b{color:var(--gold);font-size:1.3rem}
+.kempty{text-align:center;color:var(--mute);padding:2rem 0}
+.tk .btn{padding:1rem;font-size:1rem}
+@media(max-width:900px){.kds{grid-template-columns:1fr}.kcol{min-height:0}}
+.acts3{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}

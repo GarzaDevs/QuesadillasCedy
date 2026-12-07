@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quesadillas CEDY — Menú y pedidos para recoger</title>
+  <title>Tomar orden — Quesadillas CEDY</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Rozha+One&display=swap" rel="stylesheet">
@@ -11,375 +11,229 @@
   <link rel="icon" href="LOGO.png" />
 </head>
 <body>
-
+<div id="app" class="hidden">
   <header class="top">
     <div class="stripe"></div>
     <div class="wrap top-in">
-      <a class="brand" href="#"><img src="LOGO.png" alt="Logo Quesadillas CEDY" /><span>Quesadillas CEDY</span></a>
-      <a class="call" href="tel:8662569229">Llamar 866 256 9229</a>
+      <div class="brand"><img src="LOGO.png" alt="" /><span>Tomar orden</span></div>
+      <div class="bar-act">
+        <button class="btn btn-ghost btn-sm" onclick="openOrders()">Órdenes <span id="ready-badge" class="live hidden"></span></button>
+        <button class="btn btn-ghost btn-sm" onclick="logout()">Salir</button>
+      </div>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="wrap hero-in">
-      <img class="hero-logo" src="LOGO.png" alt="Logo Quesadillas CEDY" />
-      <h1 class="wm"><img src="LOGO2.png" alt="Quesadillas CEDY" /></h1>
-    </div>
-    <div class="wrap hero-sub">
-      <p>Carretera 30, Col. Eulalio Gutiérrez. Haz tu pedido aquí y pasa a recogerlo en el local.</p>
-      <div class="hero-act">
-        <a class="btn btn-gold" href="#menu">Ver el menú</a>
-        <a class="btn btn-ghost" href="tel:8662569229">Llamar al local</a>
-      </div>
-    </div>
-    <div class="stripe"></div>
-  </section>
-
-  <section class="wrap notes">
-    <div class="note morado">
-      <h2>Tortillas recién hechas al comal</h2>
-      <p>Elige Maíz Morado o Maíz Normal en tus quesadillas.</p>
-    </div>
-    <div class="note fuego">
-      <h2>Confirma por WhatsApp para que cocinemos</h2>
-      <p>Al enviar tu orden, confirma por WhatsApp para que cocina comience tu preparación.</p>
-    </div>
-  </section>
-
-  <nav class="wrap tabs" id="category-tabs" aria-label="Categorías del menú">
-    <button data-cat="todos" class="cat-btn tab on">Todo el menú</button>
+  <div class="wrap" style="padding-top:1rem"><input id="search" class="search" type="search" placeholder="Buscar platillo o bebida..." /></div>
+  <nav class="wrap tabs" id="category-tabs" aria-label="Categorías" style="padding-top:.8rem">
+    <button data-cat="todos" class="cat-btn tab on">Todo</button>
     <button data-cat="especialidad" class="cat-btn tab">Especialidad</button>
     <button data-cat="quesadillas" class="cat-btn tab">Quesadillas</button>
     <button data-cat="hamburguesas" class="cat-btn tab">Hamburguesas</button>
     <button data-cat="bebidas" class="cat-btn tab">Bebidas</button>
   </nav>
-
-  <main class="wrap" id="menu">
-    <div id="loading" class="empty">Cargando menú de Quesadillas CEDY...</div>
+  <main class="wrap" id="menu" style="padding-top:1rem">
+    <div id="loading" class="empty">Cargando menú...</div>
     <div id="menu-container" class="hidden"></div>
   </main>
 
   <div id="cart-bar" class="cart-bar hidden">
     <div class="wrap cart-in">
-      <div>
-        <small><span id="cart-count">0</span> artículos seleccionados</small>
-        <p class="cart-total">$<span id="cart-total">0</span> <small>MXN</small></p>
-      </div>
-      <button onclick="openCheckout()" class="btn btn-red">Revisar y pedir</button>
+      <div><small><span id="cart-count">0</span> artículos</small><p class="cart-total"><span id="cart-total">$0</span></p></div>
+      <button onclick="openOrder()" class="btn btn-red">Ver orden</button>
     </div>
   </div>
 
-  <div id="checkout-modal" class="modal hidden">
+  <div id="order-modal" class="modal hidden">
     <div class="sheet">
-      <div class="sheet-head">
-        <div><h2>Resumen de tu pedido</h2><p>Para recoger en sucursal · Pago en local o transferencia</p></div>
-        <button onclick="closeCheckout()" class="x" aria-label="Cerrar">&times;</button>
-      </div>
+      <div class="sheet-head"><div><h2>Nueva orden</h2><p>Revisa y envía a cocina</p></div>
+        <button onclick="closeOrder()" class="x" aria-label="Cerrar">&times;</button></div>
       <div id="cart-items-list" class="lines"></div>
-      <div class="totalbox"><span>Total a pagar</span><strong>$<span id="modal-total">0</span> MXN</strong></div>
-      <form id="order-form">
-        <label class="field"><span>Nombre de quien recoge *</span>
-          <input type="text" id="customer-name" required placeholder="Ej. Carlos Mendoza" /></label>
-        <label class="field"><span>WhatsApp / Teléfono (10 dígitos) *</span>
-          <input type="tel" id="customer-phone" required pattern="[0-9]{10}" placeholder="Ej. 8661234567" /></label>
-        <div class="field"><span>Forma de pago *</span>
-          <div class="pay">
-            <label><input type="radio" name="payment_method" value="efectivo" checked /> Efectivo</label>
-            <label><input type="radio" name="payment_method" value="transferencia" /> Transferencia</label>
+      <div class="totalbox"><span>Total</span><strong id="modal-total">$0</strong></div>
+      <form id="order-form" novalidate>
+        <div class="field"><span>Tipo de orden</span>
+          <div class="pay pay3">
+            <label><input type="radio" name="otype" value="mesa" checked /> Mesa</label>
+            <label><input type="radio" name="otype" value="llamada" /> Llamada</label>
+            <label><input type="radio" name="otype" value="llevar" /> Para llevar</label>
           </div>
         </div>
-        <label class="field"><span>Notas para cocina (opcional)</span>
-          <input type="text" id="order-notes" placeholder="Ej. Bien doradas, sin cebolla, salsa aparte..." /></label>
-        <button type="submit" id="submit-btn" class="btn btn-red btn-block">Generar Folio y Pasar a Confirmar</button>
+        <label class="field" id="g-mesa"><span>Número de mesa *</span><input type="text" id="f-mesa" placeholder="Ej. 4" /></label>
+        <label class="field hidden" id="g-name"><span>Nombre del cliente *</span><input type="text" id="f-name" placeholder="Ej. Carlos Mendoza" /></label>
+        <label class="field hidden" id="g-tel"><span>Teléfono (10 dígitos) *</span><input type="tel" id="f-tel" placeholder="Ej. 8661234567" /></label>
+        <label class="field"><span>Quién atiende *</span><input type="text" id="waiter" placeholder="Tu nombre" /></label>
+        <label class="field"><span>Notas para cocina</span><input type="text" id="f-notes" placeholder="Ej. Sin cebolla, bien doradas..." /></label>
+        <button type="submit" id="submit-btn" class="btn btn-red btn-block">Enviar a cocina</button>
       </form>
     </div>
   </div>
 
-  <div id="success-modal" class="modal hidden" style="align-items:center;padding:1rem">
-    <div class="sheet ok-box" style="border-radius:1.3rem">
-      <div class="check">✓</div>
-      <h2>Orden guardada</h2>
-      <p style="font-size:.85rem;color:var(--mute)">Tu folio de pedido para recoger es:</p>
-      <div class="folio"><span id="confirm-folio">#101</span><p id="confirm-time"></p></div>
-      <div class="warn"><b>Paso obligatorio para empezar a cocinar</b>Envía tu resumen por WhatsApp para confirmar tu orden y evitar pedidos no recogidos.</div>
-      <a id="whatsapp-link" href="#" target="_blank" class="btn btn-ok btn-block" style="margin-bottom:.5rem">Confirmar pedido por WhatsApp</a>
-      <button onclick="resetAfterOrder()" class="link">Hacer otro pedido</button>
+  <div id="orders-modal" class="modal hidden">
+    <div class="sheet">
+      <div class="sheet-head"><div><h2>Órdenes de hoy</h2><p>Las listas esperan que las lleves</p></div>
+        <button onclick="closeOrders()" class="x" aria-label="Cerrar">&times;</button></div>
+      <div id="orders-list" style="padding-top:.8rem"></div>
     </div>
   </div>
+  <div id="toast" class="toast hidden"></div>
+</div>
 
-  <div id="product-modal" class="modal hidden" style="align-items:center;padding:1rem" onclick="if(event.target===this)closeProduct()">
-    <div class="sheet pm">
-      <button onclick="closeProduct()" class="x pm-x" aria-label="Cerrar">&times;</button>
-      <div class="pm-img" id="pm-img"></div>
-      <div class="pm-body">
-        <h2 id="pm-name"></h2>
-        <p id="pm-desc" class="pm-desc"></p>
-        <p class="price" id="pm-price"></p>
-        <div class="pm-foot">
-          <select id="pm-tor" class="hidden" aria-label="Tipo de tortilla"><option value="Maíz Morado">Maíz Morado</option><option value="Maíz Normal">Maíz Normal</option></select>
-          <button onclick="addFromModal()" class="btn btn-red">Agregar al pedido</button>
-        </div>
-      </div>
-    </div>
-  </div>
+<script type="module">
+  import { db, gate, logout, chime, money, isToday, orderTitle, STATUS_LABEL, hhmm } from "./comun.js";
+  import { collection, query, where, orderBy, limit, onSnapshot, doc, runTransaction, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  window.logout = logout;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const META = { especialidad: "Especialidad", quesadillas: "Quesadillas", hamburguesas: "Hamburguesas y Papas", bebidas: "Bebidas" };
+  let products = [], cart = [], cat = "todos", term = "", orders = [], seen = new Map(), firstOrders = true, started = false;
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, getDocs, query, where, doc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  function toast(msg, bad) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.className = "toast" + (bad ? " bad" : "");
+    clearTimeout(toast.h);
+    toast.h = setTimeout(() => t.classList.add("hidden"), 3500);
+  }
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyB889rCeZlr7tq5XBnREEAkrl1ZnCFbrVc",
-      authDomain: "quesadillas-cedy.firebaseapp.com",
-      projectId: "quesadillas-cedy",
-      storageBucket: "quesadillas-cedy.firebasestorage.app",
-      messagingSenderId: "801285384466",
-      appId: "1:801285384466:web:c5cf89b8036b12c253ebcb"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    let allProducts = [];
-    let cart = [];
-    let currentCategory = "todos";
-
-    const categoryMeta = {
-      especialidad: { title: "Especialidad", icon: "🍲" },
-      quesadillas: { title: "Quesadillas", icon: "🌮" },
-      hamburguesas: { title: "Hamburguesas y Papas", icon: "🍔" },
-      bebidas: { title: "Bebidas", icon: "🥤" }
-    };
-
-    async function loadProducts() {
-      try {
-        const q = query(collection(db, "products"), where("is_available", "==", true));
-        const snap = await getDocs(q);
-        allProducts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderMenu();
-      } catch (err) {
-        console.error(err);
-        document.getElementById("loading").textContent = "No se pudo cargar el menú en este momento.";
-      }
-    }
-
-    function renderMenu() {
-      const loading = document.getElementById("loading");
-      const container = document.getElementById("menu-container");
-      loading.classList.add("hidden");
-      container.classList.remove("hidden");
-
-      const cats = currentCategory === "todos"
-        ? ["especialidad", "quesadillas", "hamburguesas", "bebidas"]
-        : [currentCategory];
-
-      const html = cats.map(cat => {
-        const items = allProducts.filter(p => p.category === cat);
-        if (items.length === 0) return "";
-        const meta = categoryMeta[cat] || { title: cat, icon: "🍽️" };
-        return `
-          <section class="sec">
-            <h2 class="sec-title">${meta.title}</h2>
-            <div class="grid">
-              ${items.map(p => `
-                <article class="card">
-                  <div class="clk" onclick="openProduct('${p.id}')" role="button" tabindex="0" aria-label="Ver ${p.name}" onkeydown="if(event.key==='Enter')openProduct('${p.id}')">
-                    <div class="ph">${p.image_webp ? `<img src="${p.image_webp}" alt="${p.name}" loading="lazy" />` : meta.icon}</div>
-                    <div class="body">
-                      <h3>${p.name}</h3>
-                      ${p.description ? `<p class="desc">${p.description}</p>` : ""}
-                      <p class="price">$${p.price}</p>
-                    </div>
-                  </div>
-                  <div class="foot">
-                    ${cat === "quesadillas"
-                      ? `<select id="tortilla-${p.id}" aria-label="Tipo de tortilla"><option value="Maíz Morado">Maíz Morado</option><option value="Maíz Normal">Maíz Normal</option></select>`
-                      : `<span></span>`}
-                    <button onclick="addToCart('${p.id}')" class="btn btn-red btn-sm">Agregar</button>
-                  </div>
-                </article>`).join("")}
-            </div>
-          </section>`;
-      }).join("");
-
-      container.innerHTML = html || `<div class="empty">No hay productos disponibles en esta categoría.</div>`;
-    }
-
-    window.addToCart = (productId) => {
-      const product = allProducts.find(p => p.id === productId);
-      if (!product) return;
-      const sel = document.getElementById(`tortilla-${productId}`);
-      const variant = sel ? sel.value : "";
-      const key = `${product.id}_${variant}`;
-
-      const found = cart.find(i => i.key === key);
-      if (found) {
-        found.quantity += 1;
-      } else {
-        cart.push({
-          key,
-          product_id: product.id,
-          name: variant ? `${product.name} (${variant})` : product.name,
-          price: Number(product.price),
-          quantity: 1
-        });
-      }
-      updateCartUI();
-    };
-
-    window.changeQty = (key, delta) => {
-      const idx = cart.findIndex(i => i.key === key);
-      if (idx === -1) return;
-      cart[idx].quantity += delta;
-      if (cart[idx].quantity <= 0) cart.splice(idx, 1);
-      updateCartUI();
-      renderCartModal();
-    };
-
-    function updateCartUI() {
-      const count = cart.reduce((s, i) => s + i.quantity, 0);
-      const total = cart.reduce((s, i) => s + (i.price * i.quantity), 0);
-      document.getElementById("cart-count").textContent = count;
-      document.getElementById("cart-total").textContent = total;
-      document.getElementById("modal-total").textContent = total;
-      document.getElementById("cart-bar").classList.toggle("hidden", count === 0);
-    }
-
-    function renderCartModal() {
-      const list = document.getElementById("cart-items-list");
-      if (cart.length === 0) {
-        closeCheckout();
-        return;
-      }
-      list.innerHTML = cart.map(item => `
-        <div class="line">
-          <div><b>${item.name}</b><small>$${item.price} c/u · Subtotal $${item.price * item.quantity}</small></div>
-          <div class="qty">
-            <button type="button" onclick="changeQty('${item.key}', -1)" aria-label="Quitar uno">−</button>
-            <span>${item.quantity}</span>
-            <button type="button" onclick="changeQty('${item.key}', 1)" aria-label="Agregar uno">+</button>
-          </div>
-        </div>`).join("");
-    }
-
-    window.openCheckout = () => {
-      renderCartModal();
-      document.getElementById("checkout-modal").classList.remove("hidden");
-    };
-
-    window.closeCheckout = () => {
-      document.getElementById("checkout-modal").classList.add("hidden");
-    };
-
-    document.getElementById("order-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (cart.length === 0) return;
-
-      const btn = document.getElementById("submit-btn");
-      btn.disabled = true;
-      btn.textContent = "Guardando folio...";
-
-      const customerName = document.getElementById("customer-name").value.trim();
-      const customerPhone = document.getElementById("customer-phone").value.trim();
-      const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
-      const notes = document.getElementById("order-notes").value.trim();
-      const total = cart.reduce((s, i) => s + (i.price * i.quantity), 0);
-      const now = new Date();
-      const horaLocal = now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
-
-      try {
-        const counterRef = doc(db, "counters", "orders");
-        const orderRef = doc(collection(db, "orders"));
-
-        const orderNumber = await runTransaction(db, async (tx) => {
-          const snap = await tx.get(counterRef);
-          const current = snap.exists() ? Number(snap.data().last_number || 100) : 100;
-          const next = current + 1;
-          tx.update(counterRef, { last_number: next });
-          tx.set(orderRef, {
-            order_number: next,
-            customer_name: customerName,
-            customer_phone: customerPhone,
-            order_type: "para_llevar",
-            payment_method: paymentMethod,
-            payment_status: "pendiente",
-            order_status: "pendiente",
-            items: cart.map(({ product_id, name, price, quantity }) => ({ product_id, name, price, quantity })),
-            notes,
-            total,
-            created_at: serverTimestamp()
-          });
-          return next;
-        });
-
-        const lines = cart.map(i => `• ${i.quantity}x ${i.name} ($${i.price * i.quantity})`).join("\n");
-        const msg = encodeURIComponent(
-          `Hola *Quesadillas CEDY*, solicito confirmar mi pedido para recoger:\n\n` +
-          `🧾 *Folio:* #${orderNumber} (${horaLocal})\n` +
-          `👤 *Nombre:* ${customerName}\n` +
-          `💳 *Pago:* ${paymentMethod.toUpperCase()}\n\n` +
-          `${lines}\n\n` +
-          `💰 *Total: $${total} MXN*` +
-          (notes ? `\n📝 *Notas:* ${notes}` : "")
-        );
-
-        document.getElementById("confirm-folio").textContent = `#${orderNumber}`;
-        document.getElementById("confirm-time").textContent = `Registrado a las ${horaLocal}`;
-        document.getElementById("whatsapp-link").href = `https://wa.me/528662569229?text=${msg}`;
-
-        closeCheckout();
-        document.getElementById("success-modal").classList.remove("hidden");
-      } catch (err) {
-        console.error(err);
-        alert("Ocurrió un error al registrar la orden. Revisa tu conexión e inténtalo de nuevo.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Generar Folio y Pasar a Confirmar";
-      }
-    });
-
-    window.resetAfterOrder = () => {
-      cart = [];
-      updateCartUI();
-      document.getElementById("order-form").reset();
-      document.getElementById("success-modal").classList.add("hidden");
-    };
-
-    document.querySelectorAll(".cat-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("on"));
-        btn.classList.add("on");
-        currentCategory = btn.dataset.cat;
-        renderMenu();
+  gate("Toma de órdenes", () => {
+    if (started) return;
+    started = true;
+    $("waiter").value = localStorage.getItem("cedy_waiter") || "";
+    onSnapshot(query(collection(db, "products"), where("is_available", "==", true)),
+      (s) => { products = s.docs.map(d => ({ id: d.id, ...d.data() })); renderMenu(); },
+      () => { $("loading").textContent = "No se pudo cargar el menú. Revisa tu conexión."; });
+    onSnapshot(query(collection(db, "orders"), orderBy("order_number", "desc"), limit(60)), (s) => {
+      orders = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(o => isToday(o.created_at));
+      const me = ($("waiter").value || "").trim().toLowerCase();
+      orders.forEach(o => {
+        const prev = seen.get(o.id);
+        if (!firstOrders && prev && prev !== "listo_para_entrega" && o.order_status === "listo_para_entrega" && (o.waiter || "").toLowerCase() === me) {
+          chime(); toast(`Lista: #${o.order_number} · ${orderTitle(o)}`);
+        }
+        seen.set(o.id, o.order_status);
       });
+      firstOrders = false;
+      const ready = orders.filter(o => o.order_status === "listo_para_entrega").length;
+      $("ready-badge").textContent = `${ready} lista${ready === 1 ? "" : "s"}`;
+      $("ready-badge").classList.toggle("hidden", ready === 0);
+      if (!$("orders-modal").classList.contains("hidden")) renderOrders();
     });
+  });
 
-    let pmId = null;
-    window.openProduct = (id) => {
-      const p = allProducts.find(x => x.id === id);
-      if (!p) return;
-      pmId = id;
-      const meta = categoryMeta[p.category] || { icon: "🍽️" };
-      document.getElementById("pm-img").innerHTML = p.image_webp ? `<img src="${p.image_webp}" alt="${p.name}" />` : `<span>${meta.icon}</span>`;
-      document.getElementById("pm-name").textContent = p.name;
-      document.getElementById("pm-desc").textContent = p.description || "";
-      document.getElementById("pm-price").textContent = `$${p.price} MXN`;
-      const tor = document.getElementById("pm-tor");
-      const isQ = p.category === "quesadillas";
-      tor.classList.toggle("hidden", !isQ);
-      if (isQ) { const cs = document.getElementById(`tortilla-${id}`); if (cs) tor.value = cs.value; }
-      document.getElementById("product-modal").classList.remove("hidden");
-    };
-    window.closeProduct = () => document.getElementById("product-modal").classList.add("hidden");
-    window.addFromModal = () => {
-      if (!pmId) return;
-      const cs = document.getElementById(`tortilla-${pmId}`);
-      if (cs) cs.value = document.getElementById("pm-tor").value;
-      addToCart(pmId);
-      closeProduct();
-    };
-    document.addEventListener("keydown", e => { if (e.key === "Escape") closeProduct(); });
+  // ---------- Menú ----------
+  function renderMenu() {
+    $("loading").classList.add("hidden");
+    const box = $("menu-container");
+    box.classList.remove("hidden");
+    const cats = cat === "todos" ? Object.keys(META) : [cat];
+    const html = cats.map(c => {
+      const items = products.filter(p => p.category === c && (!term || (p.name + " " + (p.description || "")).toLowerCase().includes(term)));
+      if (!items.length) return "";
+      return `<section class="sec"><h2 class="sec-title">${META[c]}</h2><div class="grid">${items.map(p => `
+        <article class="card"><div class="body">
+          <h3>${p.name}</h3>${p.description ? `<p class="desc">${p.description}</p>` : ""}<p class="price">${money(p.price)}</p></div>
+          <div class="foot">${c === "quesadillas"
+            ? `<button class="btn btn-ghost btn-sm" onclick="add('${p.id}','Maíz Morado')">+ Morado</button><button class="btn btn-gold btn-sm" onclick="add('${p.id}','Maíz Normal')">+ Normal</button>`
+            : `<span></span><button class="btn btn-red btn-sm" onclick="add('${p.id}','')">+ Agregar</button>`}</div>
+        </article>`).join("")}</div></section>`;
+    }).join("");
+    box.innerHTML = html || `<div class="empty">No hay productos que coincidan.</div>`;
+  }
+  $("search").addEventListener("input", (e) => { term = e.target.value.trim().toLowerCase(); renderMenu(); });
+  document.querySelectorAll(".cat-btn").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".cat-btn").forEach(x => x.classList.remove("on"));
+    b.classList.add("on"); cat = b.dataset.cat; renderMenu();
+  }));
 
-    loadProducts();
-  </script>
+  // ---------- Carrito ----------
+  const total = () => cart.reduce((s, i) => s + i.price * i.quantity, 0);
+  function updateCart() {
+    $("cart-count").textContent = cart.reduce((s, i) => s + i.quantity, 0);
+    $("cart-total").textContent = $("modal-total").textContent = money(total());
+    $("cart-bar").classList.toggle("hidden", !cart.length);
+    if (!$("order-modal").classList.contains("hidden")) renderCart();
+  }
+  window.add = (id, variant) => {
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    const key = `${id}_${variant}`, f = cart.find(i => i.key === key);
+    if (f) f.quantity++;
+    else cart.push({ key, product_id: id, name: variant ? `${p.name} (${variant})` : p.name, price: Number(p.price), quantity: 1 });
+    updateCart();
+  };
+  window.qty = (key, d) => {
+    const i = cart.findIndex(x => x.key === key);
+    if (i < 0) return;
+    cart[i].quantity += d;
+    if (cart[i].quantity <= 0) cart.splice(i, 1);
+    if (!cart.length) closeOrder();
+    updateCart();
+  };
+  function renderCart() {
+    $("cart-items-list").innerHTML = cart.map(i => `
+      <div class="line"><div><b>${i.name}</b><small>${money(i.price)} c/u · ${money(i.price * i.quantity)}</small></div>
+        <div class="qty"><button type="button" onclick="qty('${i.key}',-1)" aria-label="Quitar uno">−</button><span>${i.quantity}</span>
+        <button type="button" onclick="qty('${i.key}',1)" aria-label="Agregar uno">+</button></div></div>`).join("");
+  }
+  window.openOrder = () => { renderCart(); $("order-modal").classList.remove("hidden"); };
+  window.closeOrder = () => $("order-modal").classList.add("hidden");
+
+  document.querySelectorAll('input[name="otype"]').forEach(r => r.addEventListener("change", () => {
+    const t = document.querySelector('input[name="otype"]:checked').value;
+    $("g-mesa").classList.toggle("hidden", t !== "mesa");
+    $("g-name").classList.toggle("hidden", t === "mesa");
+    $("g-tel").classList.toggle("hidden", t !== "llamada");
+  }));
+
+  $("order-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!cart.length) return;
+    const type = document.querySelector('input[name="otype"]:checked').value;
+    const table = $("f-mesa").value.trim(), name = $("f-name").value.trim(), phone = $("f-tel").value.trim(), waiter = $("waiter").value.trim();
+    if (type === "mesa" && !table) return toast("Escribe el número de mesa", true);
+    if (type !== "mesa" && !name) return toast("Escribe el nombre del cliente", true);
+    if (type === "llamada" && !/^\d{10}$/.test(phone)) return toast("El teléfono debe tener 10 dígitos", true);
+    if (!waiter) return toast("Escribe quién atiende", true);
+    localStorage.setItem("cedy_waiter", waiter);
+    const btn = $("submit-btn");
+    btn.disabled = true; btn.textContent = "Enviando...";
+    try {
+      const counterRef = doc(db, "counters", "orders"), orderRef = doc(collection(db, "orders"));
+      const n = await runTransaction(db, async (tx) => {
+        const s = await tx.get(counterRef);
+        const next = (s.exists() ? Number(s.data().last_number || 100) : 100) + 1;
+        tx.set(counterRef, { last_number: next }, { merge: true });
+        tx.set(orderRef, {
+          order_number: next, order_type: type, table: type === "mesa" ? table : "",
+          customer_name: type === "mesa" ? "" : name, customer_phone: type === "llamada" ? phone : "",
+          waiter, items: cart.map(({ product_id, name, price, quantity }) => ({ product_id, name, price, quantity })),
+          notes: $("f-notes").value.trim(), total: total(), payment_method: "", payment_status: "pendiente",
+          order_status: "pendiente", created_at: serverTimestamp()
+        });
+        return next;
+      });
+      cart = []; updateCart(); closeOrder();
+      ["f-mesa", "f-name", "f-tel", "f-notes"].forEach(id => $(id).value = "");
+      toast(`Orden #${n} enviada a cocina`);
+    } catch (err) {
+      console.error(err);
+      toast("No se pudo enviar la orden. Revisa tu conexión.", true);
+    } finally { btn.disabled = false; btn.textContent = "Enviar a cocina"; }
+  });
+
+  // ---------- Órdenes del día ----------
+  function renderOrders() {
+    const act = orders.filter(o => ["pendiente", "preparando", "listo_para_entrega"].includes(o.order_status))
+      .sort((a, b) => (b.order_status === "listo_para_entrega") - (a.order_status === "listo_para_entrega") || b.order_number - a.order_number);
+    $("orders-list").innerHTML = act.length ? act.map(o => `
+      <div class="line ${o.order_status === "listo_para_entrega" ? "ready" : ""}">
+        <div><b>#${o.order_number} · ${esc(orderTitle(o))}</b>
+          <small>${STATUS_LABEL[o.order_status]} · ${hhmm(o.created_at)} · ${esc(o.waiter || "")} · ${money(o.total)}</small></div>
+        ${o.order_status === "listo_para_entrega" ? `<button class="btn btn-ok btn-sm" onclick="delivered('${o.id}')">Entregada</button>` : ""}
+      </div>`).join("") : `<div class="empty" style="border:0">No hay órdenes activas.</div>`;
+  }
+  window.openOrders = () => { renderOrders(); $("orders-modal").classList.remove("hidden"); };
+  window.closeOrders = () => $("orders-modal").classList.add("hidden");
+  window.delivered = (id) => updateDoc(doc(db, "orders", id), { order_status: "entregado", delivered_at: serverTimestamp() });
+</script>
 </body>
 </html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cocina — Quesadillas CEDY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Rozha+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css" />
+  <link rel="icon" href="LOGO.png" />
+</head>
+<body class="panel kds-body">
+<div id="app" class="hidden">
+  <header class="bar">
+    <div class="stripe"></div>
+    <div class="wrap bar-in" style="max-width:none">
+      <div class="brand"><img src="LOGO.png" alt="" /><span>Cocina <span class="live" id="clock">--:--</span></span></div>
+      <div class="bar-act">
+        <span id="sound-hint" class="live">Toca la pantalla para activar el sonido</span>
+        <button class="btn btn-ghost" onclick="document.documentElement.requestFullscreen?.()">Pantalla completa</button>
+        <button class="btn btn-ghost" onclick="logout()">Salir</button>
+      </div>
+    </div>
+  </header>
+  <div class="kds">
+    <section class="kcol"><h2>Nuevas <span id="n-pend" class="cnt">0</span></h2><div id="c-pend"></div></section>
+    <section class="kcol"><h2>Preparando <span id="n-prep" class="cnt">0</span></h2><div id="c-prep"></div></section>
+    <section class="kcol"><h2>Listas para entregar <span id="n-ready" class="cnt">0</span></h2><div id="c-ready"></div></section>
+  </div>
+</div>
+
+<script type="module">
+  import { db, gate, logout, chime, soundReady, isToday, minutesSince, hhmm, orderTitle } from "./comun.js";
+  import { collection, query, orderBy, limit, onSnapshot, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  window.logout = logout;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let orders = [], known = new Set(), first = true, loop = null, started = false;
+
+  gate("Pantalla de cocina", () => {
+    if (started) return;
+    started = true;
+    onSnapshot(query(collection(db, "orders"), orderBy("order_number", "desc"), limit(80)), (snap) => {
+      const inc = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(o => isToday(o.created_at));
+      if (!first && inc.some(o => !known.has(o.id) && o.order_status === "pendiente")) startLoop();
+      known = new Set(inc.map(o => o.id));
+      first = false;
+      orders = inc;
+      if (!orders.some(o => o.order_status === "pendiente")) stopLoop();
+      render();
+    });
+  });
+
+  function startLoop() {
+    if (loop) return;
+    chime();
+    loop = setInterval(() => {
+      if (!orders.some(o => o.order_status === "pendiente")) return stopLoop();
+      chime();
+    }, 4500);
+  }
+  function stopLoop() { clearInterval(loop); loop = null; }
+
+  function ticket(o) {
+    const min = minutesSince(o.created_at);
+    const age = o.order_status === "listo_para_entrega" ? "" : min >= 15 ? "late" : min >= 8 ? "warn" : "";
+    const btn = o.order_status === "pendiente"
+      ? `<button class="btn btn-red btn-block" onclick="setStatus('${o.id}','preparando')">Empezar a preparar</button>`
+      : o.order_status === "preparando"
+        ? `<button class="btn btn-gold btn-block" onclick="setStatus('${o.id}','listo_para_entrega')">Marcar como lista</button>`
+        : `<div class="paid">Esperando al mesero</div>`;
+    return `<article class="tk ${age}">
+      <div class="tk-head"><span class="ord-num">#${o.order_number}</span>
+        <span class="tk-time">${min} min</span></div>
+      <p class="tk-title">${esc(orderTitle(o))}</p>
+      <small>${hhmm(o.created_at)} · Atiende: ${esc(o.waiter || "—")}</small>
+      <ul class="tk-items">${(o.items || []).map(i => `<li><b>${i.quantity}×</b> ${esc(i.name)}</li>`).join("")}</ul>
+      ${o.notes ? `<div class="nota"><strong>Nota:</strong> ${esc(o.notes)}</div>` : ""}
+      ${btn}</article>`;
+  }
+
+  function render() {
+    const by = (s) => orders.filter(o => o.order_status === s).sort((a, b) => a.order_number - b.order_number);
+    [["pend", "pendiente"], ["prep", "preparando"], ["ready", "listo_para_entrega"]].forEach(([k, s]) => {
+      const list = by(s);
+      $("n-" + k).textContent = list.length;
+      $("c-" + k).innerHTML = list.length ? list.map(ticket).join("") : `<div class="kempty">Sin órdenes</div>`;
+    });
+    document.querySelector(".kcol").classList.toggle("alert", orders.some(o => o.order_status === "pendiente"));
+  }
+
+  window.setStatus = (id, status) => {
+    const data = { order_status: status };
+    data[status === "preparando" ? "started_at" : "ready_at"] = serverTimestamp();
+    return updateDoc(doc(db, "orders", id), data);
+  };
+
+  setInterval(() => {
+    $("clock").textContent = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+    const ok = soundReady();
+    const h = $("sound-hint");
+    h.textContent = ok ? "Alarma activa" : "Toca la pantalla para activar el sonido";
+    h.style.color = ok ? "" : "var(--gold)"; h.style.borderColor = ok ? "" : "var(--gold)";
+    if (orders.length) render();
+  }, 15000);
+  setTimeout(() => { $("clock").textContent = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }); }, 300);
+</script>
+</body>
+</html>
