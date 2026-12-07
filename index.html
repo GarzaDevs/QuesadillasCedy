@@ -121,15 +121,24 @@
                 ><input type="tel" id="f-tel" placeholder="Ej. 8661234567"
               /></label>
               <label class="field"
-                ><span>Mesero que tomó la orden *</span
-                ><input
-                  type="text"
-                  id="waiter"
-                  list="waiters"
-                  placeholder="Nombre del mesero"
-                  autocomplete="off"
-              /></label>
-              <datalist id="waiters"></datalist>
+                ><span>Mesero que tomó la orden *</span>
+                <select id="waiter" class="f">
+                  <option value="">— Selecciona mesero —</option>
+                </select>
+                <small
+                  id="waiter-empty-hint"
+                  class="hidden"
+                  style="
+                    display: block;
+                    margin-top: 0.4rem;
+                    color: var(--gold);
+                    font-size: 0.8rem;
+                  "
+                >
+                  Aún no hay meseros registrados. Ve a
+                  <b>Menú → Meseros</b> para darlos de alta.
+                </small>
+              </label>
               <label class="field"
                 ><span>Notas para cocina</span
                 ><input
@@ -312,6 +321,65 @@
             <div id="admin-products-list" class="plist"></div>
           </div>
         </div>
+
+        <!-- ===================== MESEROS ===================== -->
+        <div class="panel-box" style="margin-top: 1.2rem">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: flex-start;
+              gap: 1rem;
+              flex-wrap: wrap;
+              margin-bottom: 1rem;
+            "
+          >
+            <div>
+              <h3 style="font-size: 1.3rem">Meseros</h3>
+              <p style="font-size: 0.85rem; color: var(--mute)">
+                Aquí das de alta a los meseros que aparecen al tomar una orden
+                en caja.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="importWaitersFromOrders()"
+              class="btn btn-ghost btn-sm"
+            >
+              Importar de órdenes existentes
+            </button>
+          </div>
+
+          <form
+            id="waiter-form"
+            style="
+              display: flex;
+              gap: 0.6rem;
+              margin-bottom: 1rem;
+              flex-wrap: wrap;
+            "
+          >
+            <input
+              type="text"
+              id="waiter-name"
+              required
+              placeholder="Nombre del mesero (Ej. Juan Pérez)"
+              style="
+                flex: 1;
+                min-width: 220px;
+                background: #120a1b;
+                color: var(--ink);
+                border: 1.5px solid var(--line);
+                border-radius: 0.6rem;
+                padding: 0.75rem 1rem;
+                font: 500 0.95rem var(--font-b);
+              "
+            />
+            <button type="submit" class="btn btn-ok">+ Agregar mesero</button>
+          </form>
+
+          <div id="admin-waiters-list"></div>
+        </div>
       </section>
 
       <div
@@ -392,6 +460,7 @@
         doc,
         updateDoc,
         addDoc,
+        deleteDoc,
         runTransaction,
         serverTimestamp,
       } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -417,6 +486,7 @@
       };
       let allProducts = [],
         allOrders = [],
+        allWaiters = [],
         cart = [],
         cat = "todos",
         term = "",
@@ -439,6 +509,7 @@
         if (started) return;
         started = true;
         listenProducts();
+        listenWaiters();
         listenOrders();
       });
 
@@ -561,7 +632,8 @@
           return toast("Escribe el nombre del cliente", true);
         if (type === "llamada" && !/^\d{10}$/.test(phone))
           return toast("El teléfono debe tener 10 dígitos", true);
-        if (!waiter) return toast("Escribe qué mesero tomó la orden", true);
+        if (!waiter)
+          return toast("Selecciona el mesero que tomó la orden", true);
         const btn = $("submit-btn");
         btn.disabled = true;
         btn.textContent = "Enviando...";
@@ -597,9 +669,10 @@
           });
           cart = [];
           renderCart();
-          ["f-mesa", "f-name", "f-tel", "f-notes", "waiter"].forEach(
+          ["f-mesa", "f-name", "f-tel", "f-notes"].forEach(
             (id) => ($(id).value = ""),
           );
+          $("waiter").value = "";
           toast(`Orden #${n} enviada a cocina`);
         } catch (err) {
           console.error(err);
@@ -609,6 +682,135 @@
           btn.textContent = "Enviar a cocina";
         }
       });
+
+      // ---------- Meseros: select en caja + admin ----------
+      function listenWaiters() {
+        onSnapshot(
+          query(collection(db, "waiters"), orderBy("name", "asc")),
+          (snap) => {
+            allWaiters = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderWaiterSelect();
+            renderAdminWaiters();
+          },
+        );
+      }
+      function renderWaiterSelect() {
+        const sel = $("waiter");
+        const active = allWaiters.filter((w) => w.active !== false);
+        const current = sel.value;
+        sel.innerHTML =
+          `<option value="">— Selecciona mesero —</option>` +
+          active
+            .map(
+              (w) => `<option value="${esc(w.name)}">${esc(w.name)}</option>`,
+            )
+            .join("");
+        // Conserva la selección previa si sigue existiendo
+        if (active.some((w) => w.name === current)) sel.value = current;
+        // Muestra aviso si no hay meseros activos
+        $("waiter-empty-hint").classList.toggle("hidden", active.length > 0);
+      }
+      function renderAdminWaiters() {
+        const list = $("admin-waiters-list");
+        if (!allWaiters.length) {
+          list.innerHTML = `<div class="empty" style="border:0;padding:1rem">No hay meseros registrados todavía. Agrega uno arriba o usa “Importar de órdenes existentes”.</div>`;
+          return;
+        }
+        list.innerHTML = allWaiters
+          .map((w) => {
+            const active = w.active !== false;
+            const initial = esc((w.name || "?").trim().charAt(0).toUpperCase());
+            return `
+        <div class="prow" style="padding:.7rem 0;border-bottom:1px solid var(--line)">
+          <div class="l">
+            <div style="width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font:800 1.15rem var(--font-b);color:var(--gold);border:2px solid var(--line);background:linear-gradient(135deg,#3b2054,#5b2a86)">${initial}</div>
+            <div style="min-width:0">
+              <b class="${active ? "" : "off"}">${esc(w.name)}</b>
+              <small>${active ? "Activo · aparece en caja" : "Inactivo · no aparece en caja"}</small>
+            </div>
+          </div>
+          <div class="r">
+            <button type="button" onclick="toggleWaiter('${w.id}', ${!active})" class="btn btn-sm ${active ? "btn-ok" : "btn-gold"}">
+              ${active ? "Desactivar" : "Activar"}
+            </button>
+            <button type="button" onclick="deleteWaiter('${w.id}', '${esc(w.name).replace(/'/g, "\\'")}')" class="btn btn-ghost btn-sm">Eliminar</button>
+          </div>
+        </div>`;
+          })
+          .join("");
+      }
+
+      $("waiter-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = $("waiter-name").value.trim();
+        if (!name) return;
+        if (
+          allWaiters.some(
+            (w) => (w.name || "").toLowerCase() === name.toLowerCase(),
+          )
+        ) {
+          return toast("Ese mesero ya está registrado", true);
+        }
+        try {
+          await addDoc(collection(db, "waiters"), {
+            name,
+            active: true,
+            created_at: serverTimestamp(),
+          });
+          $("waiter-name").value = "";
+          toast(`Mesero "${name}" agregado`);
+        } catch (err) {
+          console.error(err);
+          toast("No se pudo agregar el mesero", true);
+        }
+      });
+
+      window.toggleWaiter = async (id, activate) => {
+        try {
+          await updateDoc(doc(db, "waiters", id), { active: activate });
+        } catch (err) {
+          console.error(err);
+          toast("No se pudo actualizar el mesero", true);
+        }
+      };
+      window.deleteWaiter = async (id, name) => {
+        if (
+          !confirm(
+            `¿Eliminar al mesero "${name}"? Esta acción no se puede deshacer.\n\nLas órdenes anteriores que lo mencionen no se verán afectadas.`,
+          )
+        )
+          return;
+        try {
+          await deleteDoc(doc(db, "waiters", id));
+          toast(`Mesero "${name}" eliminado`);
+        } catch (err) {
+          console.error(err);
+          toast("No se pudo eliminar el mesero", true);
+        }
+      };
+      window.importWaitersFromOrders = async () => {
+        const names = [
+          ...new Set(allOrders.map((o) => o.waiter).filter(Boolean)),
+        ];
+        const existing = new Set(
+          allWaiters.map((w) => (w.name || "").toLowerCase()),
+        );
+        const toAdd = names.filter((n) => !existing.has(n.toLowerCase()));
+        if (!toAdd.length) return toast("No hay meseros nuevos por importar");
+        try {
+          for (const name of toAdd) {
+            await addDoc(collection(db, "waiters"), {
+              name,
+              active: true,
+              created_at: serverTimestamp(),
+            });
+          }
+          toast(`${toAdd.length} mesero(s) importado(s)`);
+        } catch (err) {
+          console.error(err);
+          toast("No se pudieron importar los meseros", true);
+        }
+      };
 
       // ---------- Órdenes, entrega y cobro ----------
       function listenOrders() {
@@ -636,16 +838,6 @@
               seen.set(o.id, o.order_status);
             });
             firstOrders = false;
-            $("waiters").innerHTML = [
-              ...new Set(
-                allOrders
-                  .filter((o) => isToday(o.created_at))
-                  .map((o) => o.waiter)
-                  .filter(Boolean),
-              ),
-            ]
-              .map((w) => `<option value="${esc(w)}">`)
-              .join("");
             updateStats();
             renderOrders();
           },
@@ -805,7 +997,6 @@
           await updateDoc(doc(db, "orders", payId), data);
           closePay();
           toast(`Pago registrado · #${o.order_number} (${method})`);
-          // 👇 Imprime el ticket automáticamente al cobrar
           window.printBill(o.id);
         } catch (err) {
           console.error(err);
@@ -871,14 +1062,12 @@
       </div>
     `;
 
-        // Espera dos frames para que el navegador pinte antes de abrir el diálogo.
         requestAnimationFrame(() =>
           requestAnimationFrame(() => window.print()),
         );
       };
 
       // ---------- Administrador de menú ----------
-      // --- CONVERSIÓN AUTOMÁTICA A WEBP ---
       document
         .getElementById("prod-image-file")
         .addEventListener("change", (e) => {
@@ -955,19 +1144,19 @@
         list.innerHTML = allProducts
           .map(
             (p) => `
-        <div class="prow">
-          <div class="l">
-            ${p.image_webp ? `<img src="${p.image_webp}" alt="${p.name}" />` : `<div class="nophoto">🍽️</div>`}
-            <div style="min-width:0">
-              <b class="${p.is_available ? "" : "off"}">${p.name}</b>
-              <small>${p.category} · <strong>$${p.price}</strong> · ${p.is_available ? "Disponible" : "Agotado"}</small>
-            </div>
+      <div class="prow">
+        <div class="l">
+          ${p.image_webp ? `<img src="${p.image_webp}" alt="${p.name}" />` : `<div class="nophoto">🍽️</div>`}
+          <div style="min-width:0">
+            <b class="${p.is_available ? "" : "off"}">${p.name}</b>
+            <small>${p.category} · <strong>$${p.price}</strong> · ${p.is_available ? "Disponible" : "Agotado"}</small>
           </div>
-          <div class="r">
-            <button onclick="editProduct('${p.id}')" class="btn btn-ghost btn-sm">Editar</button>
-            <button onclick="toggleProduct('${p.id}', ${!p.is_available})" class="btn btn-sm ${p.is_available ? "btn-ok" : "btn-gold"}">${p.is_available ? "Pausar" : "Activar"}</button>
-          </div>
-        </div>`,
+        </div>
+        <div class="r">
+          <button onclick="editProduct('${p.id}')" class="btn btn-ghost btn-sm">Editar</button>
+          <button onclick="toggleProduct('${p.id}', ${!p.is_available})" class="btn btn-sm ${p.is_available ? "btn-ok" : "btn-gold"}">${p.is_available ? "Pausar" : "Activar"}</button>
+        </div>
+      </div>`,
           )
           .join("");
       }
